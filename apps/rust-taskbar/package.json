@@ -1,0 +1,10 @@
+{
+  "name": "rust-taskbar",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "tauri": "C:\\rust-explorer\\node_modules\\.bin\\tauri.cmd",
+    "dev": "C:\\rust-explorer\\node_modules\\.bin\\tauri.cmd dev",
+    "build": "C:\\rust-explorer\\node_modules\\.bin\\tauri.cmd build"
+  }
+}

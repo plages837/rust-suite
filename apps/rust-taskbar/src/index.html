@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust Taskbar</title>
+  <link rel="stylesheet" href="themes.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="taskbar-body pos-bottom mode-dock is-glass" data-theme="liquid-glass">
+  <div id="backdrop-dismiss" class="backdrop-dismiss hidden"></div>
+
+  <!-- Popovers Container -->
+  <div id="popover-layer" class="popover-layer hidden">
+    <!-- Start Menu Popover -->
+    <section id="pop-start" class="tb-popover start-popover hidden">
+      <div class="pop-head">
+        <strong>Пуск</strong>
+        <span class="pop-sub">Rust Suite · Windows API</span>
+      </div>
+      <div class="start-search-wrap">
+        <input id="start-run-input" class="tb-input" type="text" placeholder="Поиск или запуск программы (Enter)..." autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="start-grid">
+        <button type="button" class="start-app-card" data-launch="explorer">
+          <span class="app-ico gold"><svg viewBox="0 0 20 20" fill="none"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.5 1.8H16a1.5 1.5 0 0 1 1.5 1.5v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5v-9z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.5"/></svg></span>
+          <span>Проводник Rust</span>
+        </button>
+        <button type="button" class="start-app-card" data-launch="taskmgr">
+          <span class="app-ico cyan"><svg viewBox="0 0 20 20" fill="none"><polyline points="2.5,12 6,12 8,5.5 12,15 14.5,9.5 17.5,9.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span>Диспетчер задач</span>
+        </button>
+        <button type="button" class="start-app-card" data-launch="harness">
+          <span class="app-ico violet"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4.5 13H11l-1 9 8.5-11H12l1-9z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+          <span>Rust Harness</span>
+        </button>
+        <button type="button" class="start-app-card" data-launch="terminal">
+          <span class="app-ico blue"><svg viewBox="0 0 20 20" fill="none"><path d="M4 6l4 4-4 4M10 14h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span>PowerShell</span>
+        </button>
+        <button type="button" class="start-app-card" data-launch="notepad">
+          <span class="app-ico emerald"><svg viewBox="0 0 20 20" fill="none"><rect x="4" y="3" width="12" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 7h6M7 10.5h6M7 14h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+          <span>Блокнот</span>
+        </button>
+        <button type="button" class="start-app-card" data-launch="calc">
+          <span class="app-ico violet"><svg viewBox="0 0 20 20" fill="none"><rect x="4" y="2.5" width="12" height="15" rx="2" stroke="currentColor" stroke-width="1.4"/><rect x="6.5" y="5" width="7" height="3" rx="0.6" stroke="currentColor" stroke-width="1.2"/><circle cx="7.5" cy="11" r="0.9" fill="currentColor"/><circle cx="10" cy="11" r="0.9" fill="currentColor"/><circle cx="12.5" cy="11" r="0.9" fill="currentColor"/><circle cx="7.5" cy="14" r="0.9" fill="currentColor"/><circle cx="10" cy="14" r="0.9" fill="currentColor"/><circle cx="12.5" cy="14" r="0.9" fill="currentColor"/></svg></span>
+          <span>Калькулятор</span>
+        </button>
+        <button type="button" class="start-app-card" data-launch="settings">
+          <span class="app-ico rose"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5 5l1.5 1.5M13.5 13.5L15 15M15 5l-1.5 1.5M6.5 13.5L5 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+          <span>Параметры</span>
+        </button>
+        <button type="button" class="start-app-card" data-launch="cmd">
+          <span class="app-ico amber"><svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 9l2.5 2-2.5 2M10.5 13h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+          <span>CMD</span>
+        </button>
+        <button type="button" class="start-app-card" data-launch="win_explorer">
+          <span class="app-ico cyan"><svg viewBox="0 0 20 20" fill="none"><rect x="3" y="4" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3 8h14" stroke="currentColor" stroke-width="1.3"/></svg></span>
+          <span>Explorer Win</span>
+        </button>
+      </div>
+      <div class="start-footer">
+        <button type="button" class="tb-chip-btn" id="start-themes-btn">22 Темы</button>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="tb-chip-btn" id="start-lock-btn">Блокировать</button>
+          <button type="button" class="tb-chip-btn danger" id="start-exit-btn">Выход</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 22-Theme Gallery Popover -->
+    <section id="pop-themes" class="tb-popover themes-popover hidden">
+      <div class="pop-head">
+        <div>
+          <strong>Галерея тем (22)</strong>
+          <span class="pop-sub">Liquid Glass, Классика, Разработчик и Атмосфера</span>
+        </div>
+        <label class="sync-toggle" title="Автоматически применять тему в Проводнике и Диспетчере задач">
+          <input id="tb-sync-theme" type="checkbox" checked />
+          <span>Синхронизация</span>
+        </label>
+      </div>
+      <div id="tb-theme-gallery" class="pop-scroll"></div>
+    </section>
+
+    <!-- Settings Popover -->
+    <section id="pop-settings" class="tb-popover settings-popover hidden">
+      <div class="pop-head">
+        <strong>Настройки Taskbar</strong>
+        <span class="pop-sub">Внешний вид и поведение</span>
+      </div>
+      <div class="tb-set-list">
+        <div class="tb-set-row">
+          <span>Стиль панели</span>
+          <div class="seg-btns">
+            <button type="button" data-barmode="dock" class="seg-btn active">Плавающий док</button>
+            <button type="button" data-barmode="full" class="seg-btn">На всю ширину</button>
+          </div>
+        </div>
+        <div class="tb-set-row">
+          <span>Расположение</span>
+          <div class="seg-btns">
+            <button type="button" data-barpos="bottom" class="seg-btn active">Снизу</button>
+            <button type="button" data-barpos="top" class="seg-btn">Сверху</button>
+          </div>
+        </div>
+        <div class="tb-set-row">
+          <span>Стандартная панель Windows</span>
+          <button type="button" id="tb-toggle-native" class="tb-chip-btn">Скрыть стандартную</button>
+        </div>
+        <div class="tb-set-row">
+          <span>Прозрачность / Стекло</span>
+          <button type="button" id="tb-open-themes-2" class="tb-chip-btn">Открыть 22 темы</button>
+        </div>
+        <div class="tb-set-row">
+          <span>Завершить работу панели</span>
+          <button type="button" id="tb-exit-btn" class="tb-chip-btn danger">Закрыть Taskbar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calendar Popover -->
+    <section id="pop-calendar" class="tb-popover calendar-popover hidden">
+      <div class="cal-clock-hero">
+        <div id="cal-big-time" class="cal-big-time">00:00:00</div>
+        <div id="cal-big-date" class="pop-sub"></div>
+      </div>
+      <div class="cal-header">
+        <span id="cal-month-label"></span>
+      </div>
+      <div id="cal-grid" class="cal-grid"></div>
+    </section>
+  </div>
+
+  <!-- Main Taskbar Strip -->
+  <div class="bar-anchor">
+    <nav id="taskbar" class="taskbar" role="toolbar" aria-label="Панель задач">
+      <!-- Left: Start + Suite Pins -->
+      <div class="tb-section left">
+        <button id="btn-start" class="tb-icon-btn start-btn" type="button" title="Пуск">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="8" height="8" rx="2.2" fill="currentColor" fill-opacity="0.9"/>
+            <rect x="13" y="3" width="8" height="8" rx="2.2" fill="currentColor" fill-opacity="0.62"/>
+            <rect x="3" y="13" width="8" height="8" rx="2.2" fill="currentColor" fill-opacity="0.62"/>
+            <rect x="13" y="13" width="8" height="8" rx="2.2" fill="currentColor" fill-opacity="0.9"/>
+          </svg>
+        </button>
+        <div class="tb-sep"></div>
+        <button class="tb-icon-btn pin-btn" type="button" data-launch="explorer" title="Проводник на Rust">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.5 1.8H16a1.5 1.5 0 0 1 1.5 1.5v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5v-9z" fill="#fbbf24" fill-opacity="0.32" stroke="#fbbf24" stroke-width="1.5"/></svg>
+        </button>
+        <button class="tb-icon-btn pin-btn" type="button" data-launch="taskmgr" title="Диспетчер задач">
+          <svg viewBox="0 0 20 20" fill="none"><polyline points="2.5,12 6,12 8,5.5 12,15 14.5,9.5 17.5,9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="tb-icon-btn pin-btn" type="button" data-launch="harness" title="Rust Harness (AI Agent)" style="color:var(--ram,#c4b5fd)">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4.5 13H11l-1 9 8.5-11H12l1-9z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="tb-icon-btn pin-btn" type="button" data-launch="terminal" title="PowerShell">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M4.5 6.5l3.5 3.5-3.5 3.5M10 13.5h5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <!-- Center: Live Open Windows -->
+      <div id="win-list" class="tb-section center"></div>
+
+      <!-- Right: Telemetry, Media, Layout, Themes, Settings, Clock -->
+      <div class="tb-section right">
+        <button id="tb-telemetry" class="tb-pill" type="button" title="Открыть Диспетчер задач">
+          <span class="tel-lbl">CPU</span><span id="tb-cpu">0%</span>
+          <span class="tel-div"></span>
+          <span class="tel-lbl">RAM</span><span id="tb-ram">0%</span>
+        </button>
+
+        <div class="tb-media-group">
+          <button class="tb-mini-btn" type="button" data-media="prev" title="Предыдущий трек">‹</button>
+          <button class="tb-mini-btn" type="button" data-media="play_pause" title="Пауза / Воспроизведение">⏯</button>
+          <button class="tb-mini-btn" type="button" data-media="next" title="Следующий трек">›</button>
+          <button class="tb-mini-btn" type="button" data-media="vol_down" title="Тише">−</button>
+          <button class="tb-mini-btn" type="button" data-media="vol_up" title="Громче">+</button>
+          <button class="tb-mini-btn" type="button" data-media="mute" title="Без звука">🔇</button>
+        </div>
+
+        <button id="btn-layout" class="tb-pill layout-btn" type="button" title="Сменить раскладку клавиатуры">EN</button>
+
+        <button id="btn-themes" class="tb-pill theme-pill-btn" type="button" title="Галерея тем (22 темы + Liquid Glass)">
+          <span class="theme-orb"></span>
+          <span>Темы</span>
+        </button>
+
+        <button id="btn-settings" class="tb-icon-btn sm" type="button" title="Настройки панели">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="2.8" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.8l1 1.9 2.1.3-.5 2.1 1.5 1.5-1.5 1.5.5 2.1-2.1.3-1 1.9-1-1.9-2.1-.3.5-2.1L5.9 8.6 7.4 7.1l-.5-2.1 2.1-.3 1-1.9z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button id="btn-clock" class="tb-clock" type="button" title="Календарь и время">
+          <span id="tb-time" class="clk-time">00:00</span>
+          <span id="tb-date" class="clk-date">01.01</span>
+        </button>
+
+        <button id="btn-desktop" class="tb-desktop-sliver" type="button" title="Свернуть все окна (Win+D)"></button>
+      </div>
+    </nav>
+  </div>
+
+  <script src="themes.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

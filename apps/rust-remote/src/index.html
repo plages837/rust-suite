@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust Remote</title>
+  <link rel="stylesheet" href="themes.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-glass" data-theme="liquid-glass">
+  <div class="rr-shell">
+    <header class="rr-header">
+      <div class="rr-brand">
+        <div class="rr-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="7" y="2.5" width="10" height="19" rx="2.5" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="18" r="0.9" fill="currentColor"/><path d="M9.5 6.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <strong>Rust Remote</strong>
+          <span class="rr-sub">Пульт управления ПК с телефона (Rust + Kotlin)</span>
+        </div>
+      </div>
+
+      <div class="rr-head-actions">
+        <span id="srv-badge" class="status-pill online">● Работает</span>
+        <button id="toggle-srv-btn" class="btn-secondary" type="button">Остановить</button>
+        <button id="open-themes-btn" class="btn-secondary" type="button">22 темы</button>
+      </div>
+    </header>
+
+    <main class="rr-grid">
+      <!-- Left: QR Code, LAN Address, PIN, Firewall & APK -->
+      <section class="rr-card rr-pair-card">
+        <div class="card-head">
+          <h3>Подключение телефона</h3>
+          <span class="muted">Wi-Fi · HTTP + UDP Discovery</span>
+        </div>
+
+        <div class="qr-box">
+          <div id="qr-svg" class="qr-svg">Загрузка QR...</div>
+        </div>
+
+        <div class="pair-fields">
+          <div class="field-row">
+            <span class="field-lbl">Адрес в сети</span>
+            <div class="copy-row">
+              <code id="lan-url" class="field-val">http://...</code>
+              <button id="copy-url-btn" class="btn-ghost sm" type="button">Копировать</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <span class="field-lbl">PIN-код (6 цифр)</span>
+            <div class="copy-row">
+              <code id="pin-code" class="field-val pin-big">000000</code>
+              <button id="copy-pin-btn" class="btn-ghost sm" type="button">Копировать</button>
+              <button id="regen-pin-btn" class="btn-secondary sm" type="button">Новый</button>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <span class="field-lbl">Порт HTTP (UDP автопоиск: 8766)</span>
+            <div class="copy-row">
+              <input id="port-input" class="rr-input" type="number" min="1024" max="65535" value="8765" />
+              <button id="save-port-btn" class="btn-secondary sm" type="button">Применить</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pair-actions">
+          <button id="firewall-btn" class="btn-primary" type="button">Разрешить в Брандмауэре Windows</button>
+          <button id="apk-folder-btn" class="btn-secondary" type="button">Папка с Android APK</button>
+        </div>
+
+        <div id="apk-status" class="apk-note">Проверка APK...</div>
+      </section>
+
+      <!-- Right: Live Telemetry + Mobile Command Log -->
+      <section class="rr-right">
+        <div class="rr-card">
+          <div class="card-head">
+            <h3 id="pc-name">Компьютер</h3>
+            <span class="muted">Обновление раз в 2 с</span>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <span class="metric-lbl">CPU</span>
+              <strong id="m-cpu">0%</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-lbl">RAM</span>
+              <strong id="m-ram">0%</strong>
+              <span id="m-ram-sub" class="metric-sub">0 / 0 ГБ</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-lbl">Открытых окон</span>
+              <strong id="m-apps">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="rr-card rr-log-card">
+          <div class="card-head">
+            <h3>Журнал команд с телефона</h3>
+            <button id="clear-logs-btn" class="btn-ghost sm" type="button">Очистить</button>
+          </div>
+          <div id="log-list" class="log-list">
+            <div class="muted" style="padding:10px">Пока нет входящих команд. Отсканируйте QR-код на телефоне или подключитесь через Kotlin-приложение.</div>
+          </div>
+        </div>
+
+        <div class="rr-card rr-hint-card">
+          <strong>Как подключиться:</strong>
+          <ol>
+            <li>Нажмите <b>«Разрешить в Брандмауэре Windows»</b> один раз (если Windows спросит доступ по Wi-Fi).</li>
+            <li>Отсканируйте QR-код камерой телефона — откроется готовая веб-панель с кнопкой <b>«Скачать Kotlin APK»</b>.</li>
+            <li>В приложении <b>Rust Remote (Android)</b> нажмите <b>«Найти ПК в Wi-Fi»</b> и введите PIN-код.</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="themes-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3>Галерея тем (22 темы + Liquid Glass)</h3>
+        <button id="themes-close" class="btn-ghost sm" type="button">Закрыть</button>
+      </div>
+      <div id="rr-theme-gallery" class="modal-scroll"></div>
+    </div>
+  </div>
+
+  <script src="themes.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

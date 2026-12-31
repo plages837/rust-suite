@@ -1,0 +1,40 @@
+# Rust / Cargo / Tauri
+target/
+**/target/
+src-tauri/gen/
+**/src-tauri/gen/
+node_modules/
+**/node_modules/
+*.pdb
+*.d
+
+# Installer payloads & build outputs
+installer/src-tauri/payload/*.zip
+dist/
+*.exe
+*.msi
+*.apk
+*.aab
+
+# Android / Gradle
+.gradle/
+**/.gradle/
+build/
+**/build/
+local.properties
+**/local.properties
+*.iml
+.idea/
+**/.idea/
+*.keystore
+*.jks
+
+# Secrets / local user configs / OS noise
+*.env
+.env*
+harness_config.json
+remote_config.json
+harness_sessions.json
+theme.json
+.DS_Store
+Thumbs.db

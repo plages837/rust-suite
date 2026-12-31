@@ -1,0 +1,9 @@
+{
+  "name": "rust-suite-installer",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "tauri": "C:\\rust-explorer\\node_modules\\.bin\\tauri.cmd",
+    "build": "C:\\rust-explorer\\node_modules\\.bin\\tauri.cmd build --no-bundle"
+  }
+}

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Установка Rust Suite</title>
+  <link rel="stylesheet" href="themes.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-glass" data-theme="liquid-glass">
+  <div class="setup-shell">
+    <!-- Left Sidebar Steps -->
+    <aside class="setup-side">
+      <div class="setup-brand">
+        <div class="setup-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/></svg>
+        </div>
+        <div>
+          <strong>Rust Suite</strong>
+          <span id="setup-ver">v1.0.0 · Setup</span>
+        </div>
+      </div>
+
+      <ol class="step-list">
+        <li class="step-item active" data-step-ind="0"><span class="step-num">1</span><span>Добро пожаловать</span></li>
+        <li class="step-item" data-step-ind="1"><span class="step-num">2</span><span>Компоненты и путь</span></li>
+        <li class="step-item" data-step-ind="2"><span class="step-num">3</span><span>Установка</span></li>
+        <li class="step-item" data-step-ind="3"><span class="step-num">4</span><span>Готово</span></li>
+      </ol>
+
+      <div class="side-note">
+        Единый автономный установщик.<br/>Все файлы уже вшиты внутрь.
+      </div>
+    </aside>
+
+    <!-- Right Wizard Area -->
+    <main class="setup-main">
+      <!-- Step 0: Welcome -->
+      <section id="step-0" class="step-pane active">
+        <div class="hero-block">
+          <h1>Добро пожаловать в Rust Suite</h1>
+          <p>Мастер установит набор быстрых нативных приложений для Windows 11 и Android, написанных на <strong>Rust + Tauri v2 + Windows API + Kotlin</strong>:</p>
+          <ul class="feat-list">
+            <li><strong>Rust Suite Hub</strong> — общая консоль и запуск всех приложений</li>
+            <li><strong>Диспетчер задач</strong> — CPU, RAM, DXGI GPU, порты и свойства</li>
+            <li><strong>Проводник Rust</strong> — вкладки, поиск, архиватор и плеер</li>
+            <li><strong>Rust Taskbar</strong> — панель задач с 22 темами Liquid Glass</li>
+            <li><strong>Rust Harness AI</strong> — ИИ-агент без лагов с браузером</li>
+            <li><strong>Rust Remote (ПК + Android APK)</strong> — управление с телефона</li>
+          </ul>
+        </div>
+        <div class="step-foot">
+          <span class="muted">Лицензия MIT · Без рекламы и телеметрии</span>
+          <button id="to-step-1" class="btn-primary" type="button">Далее →</button>
+        </div>
+      </section>
+
+      <!-- Step 1: Components & Path -->
+      <section id="step-1" class="step-pane">
+        <div class="pane-head">
+          <h2>Выберите компоненты и папку</h2>
+          <span class="muted">Можно отметить нужные приложения и настроить ярлыки</span>
+        </div>
+
+        <div id="comp-list" class="comp-list"></div>
+
+        <div class="path-box">
+          <label for="install-dir-input">Папка установки</label>
+          <div class="path-row">
+            <input id="install-dir-input" class="setup-input" type="text" spellcheck="false" />
+            <button id="browse-dir-btn" class="btn-secondary" type="button">Обзор...</button>
+          </div>
+        </div>
+
+        <div class="opt-row">
+          <label class="chk"><input id="opt-desktop" type="checkbox" checked /> Ярлык на рабочем столе</label>
+          <label class="chk"><input id="opt-menu" type="checkbox" checked /> Папка в меню «Пуск»</label>
+          <label class="chk"><input id="opt-auto" type="checkbox" /> Автозапуск Hub</label>
+        </div>
+
+        <div class="step-foot">
+          <button id="back-to-0" class="btn-secondary" type="button">← Назад</button>
+          <button id="start-install-btn" class="btn-primary" type="button">Установить</button>
+        </div>
+      </section>
+
+      <!-- Step 2: Progress -->
+      <section id="step-2" class="step-pane">
+        <div class="pane-head">
+          <h2>Установка Rust Suite...</h2>
+          <span id="prog-step-lbl" class="muted">Подготовка файлов...</span>
+        </div>
+
+        <div class="prog-bar-wrap">
+          <div id="prog-fill" class="prog-fill" style="width:0%"></div>
+        </div>
+        <div class="prog-meta">
+          <span id="prog-pct">0%</span>
+          <span id="prog-file" class="mono"></span>
+        </div>
+
+        <div id="install-log" class="install-log"></div>
+      </section>
+
+      <!-- Step 3: Done -->
+      <section id="step-3" class="step-pane">
+        <div class="done-block">
+          <div class="done-icon">✓</div>
+          <h2>Rust Suite успешно установлен!</h2>
+          <p id="done-summary" class="muted"></p>
+          <div class="done-actions">
+            <button id="finish-launch-btn" class="btn-primary" type="button">Запустить Rust Suite Hub</button>
+            <button id="finish-folder-btn" class="btn-secondary" type="button">Открыть папку установки</button>
+          </div>
+        </div>
+        <div class="step-foot">
+          <span class="muted">Удаление доступно в «Установленные приложения» Windows</span>
+          <button id="finish-close-btn" class="btn-secondary" type="button">Закрыть</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

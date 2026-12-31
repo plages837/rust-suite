@@ -1,0 +1,10 @@
+{
+  "name": "rust-remote",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "tauri": "C:\\rust-explorer\\node_modules\\.bin\\tauri.cmd",
+    "dev": "C:\\rust-explorer\\node_modules\\.bin\\tauri.cmd dev",
+    "build": "C:\\rust-explorer\\node_modules\\.bin\\tauri.cmd build --no-bundle"
+  }
+}

@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Проводник</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="themes.css" />
+</head>
+<body class="theme-obsidian anim-subtle">
+  <div class="explorer-shell">
+    <!-- Unified Frameless Draggable Titlebar & Multi-Tab Strip -->
+    <header id="titlebar" class="tab-strip">
+      <div class="brand-chip" title="Проводник на Rust + WinAPI">
+        <span class="brand-dot">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.5 1.8H16a1.5 1.5 0 0 1 1.5 1.5v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5v-9z" fill="#f6c453" fill-opacity="0.34" stroke="#f6c453" stroke-width="1.5"/></svg>
+        </span>
+        <span>Проводник</span>
+      </div>
+      <div id="tabs-bar" class="tabs-bar"></div>
+      <button id="new-tab-btn" class="tab-add-btn" type="button" title="Новая вкладка (Ctrl+T)">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <div class="tab-strip-spacer" data-drag-window="true"></div>
+
+      <button id="cmd-palette-btn" class="strip-tool-btn" type="button" title="Командная палитра (Ctrl+K)">
+        <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span class="kbd-hint">Ctrl+K</span>
+      </button>
+
+      <button id="open-themes-btn" class="strip-tool-btn" type="button" title="Галерея тем (22 темы + Liquid Glass)">
+        <span style="width:11px;height:11px;border-radius:50%;background:conic-gradient(#67e8f9,#a78bfa,#fb7185,#fbbf24,#34d399,#67e8f9);display:inline-block"></span>
+        <span class="kbd-hint">22 темы</span>
+      </button>
+
+      <div class="dropdown-wrap">
+        <button id="prefs-btn" class="strip-tool-btn icon-only" type="button" title="Оформление и анимации">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+        <div id="prefs-menu" class="dropdown-menu dropdown-right hidden">
+          <div class="menu-section-title">Тема оформления</div>
+          <button type="button" data-theme="obsidian">Обсидиан (яркий строгий)</button>
+          <button type="button" data-theme="slate">Графит (мягкий контраст)</button>
+          <button type="button" data-theme="oled">OLED (глубокий чёрный)</button>
+          <button type="button" data-pref="all-themes">Все 22 темы + Liquid Glass…</button>
+          <button type="button" data-pref="open-taskbar">Открыть Rust Taskbar</button>
+          <div class="menu-sep"></div>
+          <div class="menu-section-title">Анимации файлов</div>
+          <button type="button" data-anim="subtle">Сдержанные (по умолчанию)</button>
+          <button type="button" data-anim="vivid">Выразительные</button>
+          <button type="button" data-anim="off">Выключены</button>
+          <div class="menu-sep"></div>
+          <div class="menu-section-title">Акцентный цвет</div>
+          <div class="accent-row">
+            <button type="button" class="accent-dot active" data-accent="cyan" style="background:#56ccf2" title="Циан"></button>
+            <button type="button" class="accent-dot" data-accent="indigo" style="background:#818cf8" title="Индиго"></button>
+            <button type="button" class="accent-dot" data-accent="emerald" style="background:#34d399" title="Изумруд"></button>
+            <button type="button" class="accent-dot" data-accent="rose" style="background:#fb7185" title="Коралл"></button>
+            <button type="button" class="accent-dot" data-accent="amber" style="background:#fbbf24" title="Янтарь"></button>
+          </div>
+          <div class="menu-sep"></div>
+          <button type="button" data-pref="compact">Компактные строки</button>
+          <button type="button" data-pref="focus">Режим «Фокус» (F11)</button>
+          <button type="button" data-pref="hotkeys">Горячие клавиши (F1)</button>
+          <button type="button" data-pref="new-window">Новое окно</button>
+        </div>
+      </div>
+
+      <button id="open-tm-btn" class="btn-tm-link" type="button" title="Открыть Диспетчер задач">
+        <svg viewBox="0 0 20 20" fill="none"><polyline points="2.5,12 6,12 8,5.5 12,15 14.5,9.5 17.5,9.5" stroke="#56ccf2" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Диспетчер задач</span>
+      </button>
+
+      <div class="win-controls">
+        <button id="win-min" class="win-btn" type="button" title="Свернуть">
+          <svg viewBox="0 0 12 12"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button id="win-max" class="win-btn" type="button" title="Развернуть">
+          <svg viewBox="0 0 12 12" fill="none"><rect x="2.2" y="2.2" width="7.6" height="7.6" stroke="currentColor" stroke-width="1.15"/></svg>
+        </button>
+        <button id="win-close" class="win-btn close" type="button" title="Закрыть">
+          <svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation & Address Bar -->
+    <div class="nav-bar">
+      <div class="nav-arrows">
+        <button id="btn-back" class="icon-btn" type="button" title="Назад (Alt+←)" disabled>
+          <svg viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="btn-fwd" class="icon-btn" type="button" title="Вперёд (Alt+→)" disabled>
+          <svg viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="btn-up" class="icon-btn" type="button" title="Вверх (Backspace)" disabled>
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 10l5-5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="btn-refresh" class="icon-btn" type="button" title="Обновить (F5)">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.8h-2.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div id="address-bar" class="address-bar" title="Нажмите или Ctrl+L для ввода пути">
+        <div id="breadcrumbs" class="breadcrumbs"></div>
+        <input id="address-input" class="address-input hidden" type="text" spellcheck="false" autocomplete="off" />
+      </div>
+
+      <div class="search-wrap" id="search-wrap">
+        <svg viewBox="0 0 20 20" fill="none" class="s-ico" id="search-icon"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/><line x1="13.2" y1="13.2" x2="17" y2="17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span id="search-spinner" class="search-spinner hidden" aria-hidden="true"></span>
+        <input id="search-input" type="text" placeholder="Поиск (Ctrl+F, ext:png, size:>1m)..." autocomplete="off" spellcheck="false" />
+        <button id="search-clear-btn" class="search-clear-btn hidden" type="button" title="Очистить поиск (Esc)">×</button>
+        <button id="search-junk-btn" class="deep-chip active" type="button" title="Пропускать node_modules, target, .git и системные папки">Без мусора</button>
+        <button id="search-deep-btn" class="deep-chip" type="button" title="Искать во всех подпапках (Enter)">Везде</button>
+        <div id="search-history-menu" class="dropdown-menu dropdown-right search-hist-menu hidden"></div>
+      </div>
+    </div>
+
+    <!-- Command Action Bar -->
+    <div class="cmd-bar">
+      <div class="cmd-group">
+        <div class="dropdown-wrap">
+          <button id="btn-create" class="cmd-btn accent" type="button">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span>Создать</span>
+          </button>
+          <div id="create-menu" class="dropdown-menu hidden">
+            <button type="button" data-create="folder">
+              <svg viewBox="0 0 16 16" fill="none" class="ico-amber"><path d="M1.8 4.2A1.2 1.2 0 0 1 3 3h3l1.2 1.4H13a1.2 1.2 0 0 1 1.2 1.2v6A1.2 1.2 0 0 1 13 12.8H3A1.2 1.2 0 0 1 1.8 11.6V4.2z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.2"/></svg>
+              Папку
+            </button>
+            <button type="button" data-create="file" data-ext="txt">
+              <svg viewBox="0 0 16 16" fill="none" class="ico-cyan"><path d="M4 2h5.2L12 4.8V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.2"/></svg>
+              Текстовый файл (.txt)
+            </button>
+            <div class="menu-sep"></div>
+            <button type="button" data-create="template" data-tmpl="readme.md" data-content="# Заголовок&#10;&#10;Описание...&#10;">Markdown (.md)</button>
+            <button type="button" data-create="template" data-tmpl="data.json" data-content="{&#10;  &#34;name&#34;: &#34;example&#34;&#10;}&#10;">JSON (.json)</button>
+            <button type="button" data-create="template" data-tmpl="index.html" data-content="<!DOCTYPE html>&#10;<html lang=&#34;ru&#34;>&#10;<head><meta charset=&#34;UTF-8&#34;><title>Page</title></head>&#10;<body></body>&#10;</html>&#10;">HTML страница (.html)</button>
+            <button type="button" data-create="template" data-tmpl="main.rs" data-content="fn main() {&#10;    println!(&#34;Hello, Rust!&#34;);&#10;}&#10;">Rust исходник (.rs)</button>
+          </div>
+        </div>
+        <button id="btn-cut" class="cmd-btn" type="button" disabled title="Вырезать (Ctrl+X)">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="4.5" cy="11.5" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="11.5" cy="11.5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M5.9 10L11 3M10.1 10L5 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <span>Вырезать</span>
+        </button>
+        <button id="btn-copy" class="cmd-btn" type="button" disabled title="Копировать (Ctrl+C)">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="5.5" y="5.5" width="7.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 5.5V4a1.2 1.2 0 0 0-1.2-1.2H4.2A1.2 1.2 0 0 0 3 4v6.3a1.2 1.2 0 0 0 1.2 1.2h1.3" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span>Копировать</span>
+        </button>
+        <button id="btn-paste" class="cmd-btn" type="button" disabled title="Вставить (Ctrl+V)">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="3.5" y="3.5" width="9" height="10.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M6 2.5h4a.8.8 0 0 1 .8.8v1H5.2v-1a.8.8 0 0 1 .8-.8z" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span>Вставить</span>
+        </button>
+        <button id="btn-rename" class="cmd-btn" type="button" disabled title="Переименовать (F2)">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 12.5h10M4 9.8l6.2-6.2 2.2 2.2L6.2 12H4V9.8z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
+          <span>Имя</span>
+        </button>
+        <button id="btn-delete" class="cmd-btn danger" type="button" disabled title="Удалить в корзину (Delete)">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Удалить</span>
+        </button>
+        <button id="btn-props" class="cmd-btn" type="button" disabled title="Свойства (Alt+Enter)">
+          <svg viewBox="0 0 16 16" fill="none" class="ico-cyan"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v3.5M8 5v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Свойства</span>
+        </button>
+        <button id="btn-zip" class="cmd-btn" type="button" disabled title="Упаковать выбранное в .zip">
+          <svg viewBox="0 0 16 16" fill="none" class="ico-amber"><rect x="3" y="2.5" width="10" height="11" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.5v6M6.5 4h3M6.5 6h3M6.5 8h3" stroke="currentColor" stroke-width="1.1"/></svg>
+          <span>В архив</span>
+        </button>
+        <button id="btn-open-with" class="cmd-btn" type="button" disabled title="Открыть с помощью...">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M9.5 2.5h4v4M13.5 2.5L7.5 8.5M6.5 3.5H4A1.5 1.5 0 0 0 2.5 5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Открыть с…</span>
+        </button>
+        <span class="cmd-sep"></span>
+        <button id="btn-undo" class="cmd-btn" type="button" disabled title="Отменить последнее перемещение/переименование (Ctrl+Z)">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M5.5 4L2.5 7l3 3M3 7h6.5a3.5 3.5 0 0 1 0 7H8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="cmd-group right">
+        <div class="view-switcher">
+          <button class="view-btn active" type="button" data-view="details" title="Таблица">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+          <button class="view-btn" type="button" data-view="tiles" title="Плитки">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+          <button class="view-btn" type="button" data-view="large" title="Крупные значки">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="2.5" y="2.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.3"/><circle cx="6.2" cy="6.2" r="1.1" fill="currentColor"/><path d="M3.5 12l3-3 2.2 2 2-2.2 2 3.2" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="view-btn" type="button" data-view="gallery" title="Галерея">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="7" rx="1.2" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="11" width="3.2" height="2.6" rx=".6" stroke="currentColor" stroke-width="1.1"/><rect x="6.4" y="11" width="3.2" height="2.6" rx=".6" stroke="currentColor" stroke-width="1.1"/><rect x="10.8" y="11" width="3.2" height="2.6" rx=".6" stroke="currentColor" stroke-width="1.1"/></svg>
+          </button>
+        </div>
+        <button id="btn-dual" class="cmd-btn" type="button" title="Двухпанельный режим (F3)">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2.5" width="12" height="11" rx="1.6" stroke="currentColor" stroke-width="1.3"/><line x1="8" y1="2.5" x2="8" y2="13.5" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span>2 панели</span>
+        </button>
+        <button id="btn-hidden" class="cmd-btn" type="button" title="Показать скрытые и системные файлы">
+          <span>Скрытые</span>
+        </button>
+        <button id="btn-preview" class="cmd-btn active" type="button" title="Панель предпросмотра">
+          <span>Просмотр</span>
+        </button>
+        <button id="btn-tools" class="cmd-btn" type="button" title="Инструменты: дубликаты и пустые папки">
+          <svg viewBox="0 0 16 16" fill="none" class="ico-cyan"><circle cx="6" cy="6" r="3" stroke="currentColor" stroke-width="1.25"/><circle cx="10.5" cy="10.5" r="3" stroke="currentColor" stroke-width="1.25"/></svg>
+          <span>Утилиты</span>
+        </button>
+        <button id="btn-terminal" class="cmd-btn" type="button" title="Открыть PowerShell в этой папке">
+          <svg viewBox="0 0 16 16" fill="none" class="ico-cyan"><path d="M3 4.5l3.5 3.5L3 11.5M8 11.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="nav-loader" class="nav-loader hidden" aria-hidden="true"></div>
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Main Body with Resizable Splitters & Optional Dual Pane -->
+    <div class="main-body">
+      <aside id="sidebar" class="sidebar">
+        <div id="sidebar-pill" class="sidebar-pill" aria-hidden="true"></div>
+        <div class="side-section-label">Быстрый доступ</div>
+        <div id="side-known" class="side-list"></div>
+        <div id="side-pinned-wrap" class="hidden">
+          <div class="side-section-label" style="margin-top:10px">Закреплённые</div>
+          <div id="side-pinned" class="side-list"></div>
+        </div>
+        <div class="side-section-label" style="margin-top:10px">Медиа</div>
+        <div class="side-list">
+          <button id="side-gallery-btn" class="side-item" type="button" data-nav="GALLERY">
+            <svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="#a78bfa" fill-opacity="0.18" stroke="#a78bfa" stroke-width="1.4"/><circle cx="7" cy="7.5" r="1.4" fill="#a78bfa"/><path d="M3.5 14l4-4 3 2.8L13.5 9.8l3.5 4.2" stroke="#a78bfa" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            <span>Галерея</span>
+          </button>
+        </div>
+        <div class="side-section-row" style="margin-top:10px">
+          <span class="side-section-label" style="padding:0">Тэги</span>
+          <button id="add-tag-btn" class="side-add-btn" type="button" title="Создать новый тэг">+</button>
+        </div>
+        <div id="side-tags" class="side-list"></div>
+        <div class="side-section-label" style="margin-top:10px">Этот компьютер</div>
+        <div id="side-drives" class="side-list"></div>
+      </aside>
+
+      <div id="sidebar-splitter" class="splitter" title="Изменить ширину панели"></div>
+
+      <section class="workspace-stage">
+        <div id="filter-strip" class="filter-strip hidden">
+          <div id="filter-chips" class="filter-chips">
+            <button type="button" class="filter-chip active" data-cat="all">Все</button>
+            <button type="button" class="filter-chip" data-cat="dir">Папки</button>
+            <button type="button" class="filter-chip" data-cat="img">Фото</button>
+            <button type="button" class="filter-chip" data-cat="code">Код</button>
+            <button type="button" class="filter-chip" data-cat="doc">Документы</button>
+            <button type="button" class="filter-chip" data-cat="arc">Архивы</button>
+            <button type="button" class="filter-chip" data-cat="media">Медиа</button>
+          </div>
+          <div class="filter-right">
+            <span id="git-badge" class="git-badge hidden"></span>
+            <span id="filter-hint" class="filter-hint">Перетащите файл на папку, вкладку или панель</span>
+          </div>
+        </div>
+
+        <div id="panes-stage" class="panes-stage">
+          <main id="pane-left" class="content-pane active-pane" data-pane="left">
+            <div class="pane-head hidden" id="pane-left-head">
+              <span id="pane-left-label" class="pane-label">Этот компьютер</span>
+              <span class="pane-badge">Левая панель</span>
+            </div>
+            <div id="view-container" class="view-container"></div>
+            <div id="marquee-box" class="marquee-box hidden"></div>
+          </main>
+
+          <div id="pane-splitter" class="splitter hidden" title="Разделитель панелей"></div>
+
+          <main id="pane-right" class="content-pane hidden" data-pane="right">
+            <div class="pane-head" id="pane-right-head">
+              <span id="pane-right-label" class="pane-label">Этот компьютер</span>
+              <button id="pane-right-up" class="pane-mini-btn" type="button" title="Вверх">↑</button>
+              <button id="pane-right-home" class="pane-mini-btn" type="button" title="Этот компьютер">⌂</button>
+            </div>
+            <div id="view-container-right" class="view-container"></div>
+          </main>
+        </div>
+      </section>
+
+      <div id="preview-splitter" class="splitter" title="Изменить ширину просмотра"></div>
+
+      <aside id="preview-pane" class="preview-pane">
+        <div class="preview-header">
+          <span>Предпросмотр</span>
+          <button id="preview-quicklook-btn" class="pane-mini-btn hidden" type="button" title="Быстрый просмотр (Space)">⤢</button>
+        </div>
+        <div id="preview-body" class="preview-body">
+          <div class="preview-empty">Выберите файл для предпросмотра</div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Floating Selection Dock -->
+    <div id="selection-dock" class="selection-dock hidden" role="toolbar" aria-label="Действия с выделенными элементами">
+      <span id="dock-count" class="dock-count">0</span>
+      <div class="dock-sep"></div>
+      <button class="dock-btn" type="button" data-dock="open" title="Открыть (Enter)">Открыть</button>
+      <button class="dock-btn" type="button" data-dock="openwith" title="Открыть с помощью">Открыть с…</button>
+      <button class="dock-btn" type="button" data-dock="tag" title="Назначить тэг">Тэг</button>
+      <button class="dock-btn" type="button" data-dock="zip" title="В архив .zip">В архив</button>
+      <button class="dock-btn" type="button" data-dock="compare" title="Сравнить 2 выбранных файла" disabled>Сравнить</button>
+      <button class="dock-btn" type="button" data-dock="quicklook" title="Быстрый просмотр (Space)">Просмотр</button>
+      <button class="dock-btn" type="button" data-dock="copy" title="Копировать (Ctrl+C)">Копировать</button>
+      <button class="dock-btn" type="button" data-dock="cut" title="Вырезать (Ctrl+X)">Вырезать</button>
+      <button class="dock-btn" type="button" data-dock="rename" title="Переименовать (F2)">Имя</button>
+      <button class="dock-btn" type="button" data-dock="props" title="Свойства (Alt+Enter)">Свойства</button>
+      <button class="dock-btn danger" type="button" data-dock="delete" title="В корзину (Delete)">В корзину</button>
+      <div class="dock-sep"></div>
+      <button class="dock-close" type="button" data-dock="clear" title="Снять выделение (Esc)">×</button>
+    </div>
+
+    <!-- Status Bar -->
+    <footer class="status-bar">
+      <span id="status-left">Готово</span>
+      <span id="status-right"></span>
+    </footer>
+  </div>
+
+  <!-- Floating Drag Ghost -->
+  <div id="drag-ghost" class="drag-ghost hidden">
+    <span id="drag-ghost-mode" class="drag-mode">Переместить</span>
+    <span id="drag-ghost-text">1 элемент</span>
+    <span id="drag-ghost-target" class="drag-target-label"></span>
+  </div>
+
+  <!-- File Context Menu -->
+  <div id="ctx-menu" class="context-menu hidden">
+    <button type="button" data-act="open">Открыть</button>
+    <div class="submenu-wrap">
+      <button type="button" class="has-sub">Открыть с помощью ▸</button>
+      <div class="submenu">
+        <button type="button" data-act="open">Встроенный просмотр</button>
+        <button type="button" data-act="ow-notepad">Блокнот (Notepad)</button>
+        <button type="button" data-act="ow-vscode">VS Code</button>
+        <button type="button" data-act="ow-explorer">Проводник Windows</button>
+        <div class="menu-sep"></div>
+        <button type="button" data-act="ow-native">Выбрать программу…</button>
+      </div>
+    </div>
+    <button type="button" data-act="quicklook">Быстрый просмотр (Space)</button>
+    <button type="button" data-act="open-tab">Открыть в новой вкладке</button>
+    <button type="button" data-act="tags">Тэги…</button>
+    <button type="button" data-act="zip">Упаковать в архив (.zip)</button>
+    <button type="button" data-act="compare">Сравнить 2 файла…</button>
+    <button type="button" data-act="pin-folder">Закрепить в быстром доступе</button>
+    <div class="menu-sep"></div>
+    <button type="button" data-act="cut">Вырезать (Ctrl+X)</button>
+    <button type="button" data-act="copy">Копировать (Ctrl+C)</button>
+    <button type="button" data-act="duplicate">Дублировать (Ctrl+D)</button>
+    <button type="button" data-act="copy-path">Копировать путь (Windows)</button>
+    <button type="button" data-act="copy-path-slash">Копировать путь ( / )</button>
+    <button type="button" data-act="copy-uri">Копировать file:/// URI</button>
+    <button type="button" data-act="rename">Переименовать (F2)</button>
+    <div class="menu-sep"></div>
+    <button type="button" data-act="delete" class="danger-item">Удалить в корзину</button>
+    <button type="button" data-act="delete-perm" class="danger-item">Удалить навсегда</button>
+    <div class="menu-sep"></div>
+    <button type="button" data-act="terminal">Открыть PowerShell здесь</button>
+    <button type="button" data-act="props">Свойства</button>
+    <button type="button" data-act="win-props">Классические свойства Windows</button>
+  </div>
+
+  <!-- Tab Context Menu -->
+  <div id="tab-ctx-menu" class="context-menu hidden">
+    <button type="button" data-tact="dup">Дублировать вкладку</button>
+    <button type="button" data-tact="tearout">Вынести в новое окно</button>
+    <div class="menu-sep"></div>
+    <button type="button" data-tact="close-others">Закрыть остальные</button>
+    <button type="button" data-tact="close-right">Закрыть справа</button>
+  </div>
+
+  <!-- Prompt Modal -->
+  <div id="prompt-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="prompt-title" class="modal-title">Создать</h3>
+      <input id="prompt-input" class="text-input" type="text" spellcheck="false" />
+      <div class="modal-actions">
+        <button id="prompt-cancel" class="cmd-btn" type="button">Отмена</button>
+        <button id="prompt-ok" class="cmd-btn accent" type="button">ОК</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Rename Modal -->
+  <div id="batch-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h3 class="modal-title" style="margin:0">Массовое переименование</h3>
+        <button id="batch-close" class="icon-btn" type="button">×</button>
+      </div>
+      <div class="batch-grid">
+        <label>Найти<input id="br-find" class="text-input" type="text" placeholder="Подстрока..." /></label>
+        <label>Заменить на<input id="br-replace" class="text-input" type="text" placeholder="Новая строка..." /></label>
+        <label>Префикс<input id="br-prefix" class="text-input" type="text" placeholder="Например: img_" /></label>
+        <label>Суффикс<input id="br-suffix" class="text-input" type="text" placeholder="Например: _final" /></label>
+        <label class="wide"><span style="display:flex;align-items:center;gap:8px"><input id="br-num-on" type="checkbox" /> Добавить нумерацию с</span><input id="br-num-start" class="text-input" type="number" min="1" value="1" /></label>
+      </div>
+      <div id="br-preview" class="batch-preview"></div>
+      <div class="modal-actions">
+        <button id="batch-cancel" class="cmd-btn" type="button">Отмена</button>
+        <button id="batch-ok" class="cmd-btn accent" type="button">Переименовать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flagship 6-Tab Properties Inspector -->
+  <div id="props-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-inspector">
+      <div class="modal-head">
+        <div class="props-title-row">
+          <div id="prop-icon-box" class="prop-icon-box"></div>
+          <div>
+            <h3 id="prop-name" class="modal-title" style="margin:0">Свойства</h3>
+            <div id="prop-sub" class="badge-row" style="margin-top:3px"></div>
+          </div>
+        </div>
+        <button id="prop-close" class="icon-btn" type="button">×</button>
+      </div>
+      <nav id="prop-tabs" class="insp-tabs">
+        <button type="button" class="insp-tab active" data-ptab="general">Общие</button>
+        <button type="button" class="insp-tab" data-ptab="security">Атрибуты и доступ</button>
+        <button type="button" class="insp-tab" data-ptab="hashes">Хэши и проверка</button>
+        <button type="button" class="insp-tab" data-ptab="meta">Метаданные</button>
+        <button type="button" class="insp-tab" data-ptab="hex">Потоки и Hex</button>
+        <button type="button" class="insp-tab" data-ptab="actions">Действия и отчёт</button>
+      </nav>
+      <div id="prop-body" class="props-body"></div>
+      <div class="modal-actions">
+        <button id="prop-win-btn" class="cmd-btn" type="button">Классические свойства Windows</button>
+        <button id="prop-ok-btn" class="cmd-btn accent" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create ZIP Archive Modal -->
+  <div id="zip-create-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" style="margin:0">Создать архив ZIP</h3>
+        <button id="zip-create-close" class="icon-btn" type="button">×</button>
+      </div>
+      <label class="muted">Имя архива</label>
+      <input id="zip-create-name" class="text-input" type="text" style="margin-top:4px" spellcheck="false" />
+      <label class="muted">Степень сжатия</label>
+      <div id="zip-levels" class="filter-chips" style="margin:6px 0 10px">
+        <button type="button" class="filter-chip" data-level="0">Без сжатия</button>
+        <button type="button" class="filter-chip" data-level="1">Быстрое</button>
+        <button type="button" class="filter-chip active" data-level="6">Обычное</button>
+        <button type="button" class="filter-chip" data-level="9">Максимум</button>
+      </div>
+      <div id="zip-create-list" class="zip-src-list"></div>
+      <div class="zip-opts-row">
+        <label class="chk-inline"><input id="zip-add-date" type="checkbox" /> Добавить дату к имени</label>
+        <label class="chk-inline"><input id="zip-each-item" type="checkbox" /> Каждый элемент в отдельный .zip</label>
+      </div>
+      <div class="modal-actions">
+        <button id="zip-create-cancel" class="cmd-btn" type="button">Отмена</button>
+        <button id="zip-create-ok" class="cmd-btn accent" type="button">Создать архив</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZIP Archive Browser Modal -->
+  <div id="zip-view-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-inspector">
+      <div class="modal-head">
+        <div>
+          <h3 id="zip-view-title" class="modal-title" style="margin:0">Архив</h3>
+          <span id="zip-view-meta" class="muted"></span>
+        </div>
+        <button id="zip-view-close" class="icon-btn" type="button">×</button>
+      </div>
+      <input id="zip-view-search" class="text-input" type="text" placeholder="Поиск внутри архива..." />
+      <div class="zip-table-wrap">
+        <table class="file-table">
+          <thead><tr>
+            <th style="width:30px"><input type="checkbox" id="zip-sel-all" title="Выбрать все" /></th>
+            <th class="sortable" data-zsort="name">Имя <span class="sort-indicator"></span></th>
+            <th class="sortable num" data-zsort="compressed_bytes" style="width:94px">Сжато <span class="sort-indicator"></span></th>
+            <th class="sortable num" data-zsort="size_bytes" style="width:94px">Исходно <span class="sort-indicator"></span></th>
+            <th class="sortable num" data-zsort="ratio_pct" style="width:68px">% <span class="sort-indicator"></span></th>
+          </tr></thead>
+          <tbody id="zip-view-tbody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions" style="flex-wrap:wrap">
+        <button id="zip-verify-btn" class="cmd-btn" type="button">Проверить целостность (CRC)</button>
+        <button id="zip-ext-sel" class="cmd-btn" type="button">Извлечь выбранные</button>
+        <button id="zip-ext-here" class="cmd-btn" type="button">Извлечь сюда</button>
+        <button id="zip-ext-sub" class="cmd-btn accent" type="button">Извлечь в папку</button>
+        <button id="zip-ext-win" class="cmd-btn" type="button">Открыть в Windows</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Built-in Photo Viewer -->
+  <div id="photo-modal" class="modal-backdrop hidden media-backdrop">
+    <div class="media-shell">
+      <header class="media-topbar">
+        <div class="media-title-box">
+          <strong id="photo-title">Фото</strong>
+          <span id="photo-counter" class="muted"></span>
+          <span id="photo-dims" class="meta-badge"></span>
+        </div>
+        <div class="media-controls">
+          <button id="photo-zoom-out" class="media-ico-btn" type="button" title="Уменьшить">
+            <svg viewBox="0 0 16 16" fill="none"><line x1="3.5" y1="8" x2="12.5" y2="8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+          <span id="photo-zoom-label" class="muted" style="min-width:44px;text-align:center">100%</span>
+          <button id="photo-zoom-in" class="media-ico-btn" type="button" title="Увеличить">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+          <button id="photo-zoom-fit" class="cmd-btn" type="button" title="Вписать (двойной клик)">Вписать</button>
+          <span class="cmd-sep"></span>
+          <button id="photo-rot-l" class="media-ico-btn" type="button" title="Повернуть влево">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M4 6.5A4.8 4.8 0 1 1 3.5 9.5M4 3.5v3h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="photo-rot-r" class="media-ico-btn" type="button" title="Повернуть вправо">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M12 6.5A4.8 4.8 0 1 0 12.5 9.5M12 3.5v3H9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="photo-flip" class="media-ico-btn" type="button" title="Отразить по горизонтали">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M8 2.5v11M2.5 11.5L6 8 2.5 4.5v7zM13.5 11.5L10 8l3.5-3.5v7z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="photo-bg-btn" class="cmd-btn" type="button" title="Фон (тёмный / серый / прозрачность)">Фон</button>
+          <span class="cmd-sep"></span>
+          <button id="photo-play" class="cmd-btn" type="button" title="Слайд-шоу (3 сек)">Слайд-шоу</button>
+          <select id="photo-conv-fmt" class="select-mini" title="Формат конвертации">
+            <option value="png">PNG</option>
+            <option value="jpeg">JPG</option>
+            <option value="webp">WebP</option>
+          </select>
+          <button id="photo-convert-btn" class="cmd-btn" type="button" title="Конвертировать и сохранить рядом">Конвертировать</button>
+          <button id="photo-wall-btn" class="cmd-btn" type="button" title="Установить как обои рабочего стола">На рабочий стол</button>
+          <button id="photo-tag-btn" class="cmd-btn" type="button" title="Добавить тэг">Тэг</button>
+          <button id="photo-copy" class="media-ico-btn" type="button" title="Копировать фото в буфер">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="5.5" y="5.5" width="7.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 5.5V4a1.2 1.2 0 0 0-1.2-1.2H4.2A1.2 1.2 0 0 0 3 4v6.3a1.2 1.2 0 0 0 1.2 1.2h1.3" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+          <button id="photo-delete" class="media-ico-btn danger" type="button" title="Удалить в корзину (Delete)">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="photo-open-with" class="cmd-btn" type="button">Открыть с…</button>
+          <button id="photo-props" class="cmd-btn" type="button">Свойства</button>
+          <button id="photo-close" class="icon-btn" type="button" title="Закрыть (Esc)">×</button>
+        </div>
+      </header>
+      <div id="photo-stage" class="photo-stage bg-dark">
+        <button id="photo-prev" class="stage-nav prev" type="button" title="Предыдущее (←)">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M10.5 3L5.5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <img id="photo-stage-img" src="" alt="" draggable="false" crossorigin="anonymous" />
+        <button id="photo-next" class="stage-nav next" type="button" title="Следующее (→)">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M5.5 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div id="photo-filmstrip" class="photo-filmstrip"></div>
+    </div>
+  </div>
+
+  <!-- Cinema-Grade Built-in Video Player -->
+  <div id="video-modal" class="modal-backdrop hidden media-backdrop">
+    <div id="video-shell" class="media-shell video-shell">
+      <header class="media-topbar">
+        <div class="media-title-box">
+          <strong id="video-title">Видео</strong>
+          <span id="video-counter" class="muted"></span>
+        </div>
+        <div class="media-controls">
+          <button id="video-prev" class="cmd-btn" type="button">Пред.</button>
+          <button id="video-next" class="cmd-btn" type="button">След.</button>
+          <button id="video-auto" class="cmd-btn active" type="button" title="Автопереход к следующему видео">Авто</button>
+          <button id="video-shot" class="cmd-btn" type="button" title="Сохранить кадр в PNG">Кадр</button>
+          <button id="video-open-with" class="cmd-btn" type="button">Открыть с…</button>
+          <button id="video-close" class="icon-btn" type="button" title="Закрыть (Esc)">×</button>
+        </div>
+      </header>
+      <div id="video-stage" class="video-stage">
+        <video id="video-el" playsinline crossorigin="anonymous"></video>
+        <div id="video-center-ico" class="video-center-ico hidden"></div>
+        <div id="video-error-box" class="video-error-box hidden">
+          <strong>Формат или кодек не поддерживается встроенным плеером WebView2</strong>
+          <p class="muted">Вы можете мгновенно открыть этот файл в системном плеере Windows или выбрать другую программу.</p>
+          <div style="display:flex;gap:8px;justify-content:center">
+            <button id="video-err-sys" class="cmd-btn accent" type="button">Открыть в системном плеере</button>
+            <button id="video-err-ow" class="cmd-btn" type="button">Открыть с помощью…</button>
+          </div>
+        </div>
+      </div>
+      <div class="video-deck-wrap">
+        <div id="video-progress-wrap" class="video-progress-wrap" title="Перемотка">
+          <div class="video-progress-track">
+            <div id="video-buffered" class="video-buffered"></div>
+            <div id="video-played" class="video-played"></div>
+            <div id="video-thumb" class="video-thumb"></div>
+          </div>
+          <div id="video-hover-time" class="video-hover-time hidden">0:00</div>
+        </div>
+        <div class="video-deck">
+          <button id="video-play-btn" class="media-ico-btn accent-fill" type="button" title="Пауза/Пуск (Space / K)">
+            <svg viewBox="0 0 16 16" fill="currentColor"><polygon points="4.5,3 13,8 4.5,13"/></svg>
+          </button>
+          <button id="video-back10" class="cmd-btn" type="button" title="−10 сек (← / J)">−10с</button>
+          <button id="video-fwd10" class="cmd-btn" type="button" title="+10 сек (→ / L)">+10с</button>
+          <button id="video-frame-prev" class="media-ico-btn" type="button" title="Кадр назад (,)">‹|</button>
+          <button id="video-frame-next" class="media-ico-btn" type="button" title="Кадр вперёд (.)">|›</button>
+          <span id="video-time" class="video-time">0:00 / 0:00</span>
+          <div style="flex:1"></div>
+          <button id="video-mute" class="media-ico-btn" type="button" title="Звук (M)">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M2.5 6h2.8L8.5 3.5v9L5.3 10H2.5V6zM11 5.5a3.5 3.5 0 0 1 0 5M12.7 3.8a6 6 0 0 1 0 8.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <input id="video-vol" type="range" min="0" max="1" step="0.05" value="1" class="video-vol" />
+          <select id="video-speed" class="select-mini" title="Скорость">
+            <option value="0.5">0.5×</option>
+            <option value="0.75">0.75×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+          <button id="video-loop" class="media-ico-btn" type="button" title="Повтор">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M3 7a4 4 0 0 1 4-4h5.5M10.5 1.5l2 1.5-2 1.5M13 9a4 4 0 0 1-4 4H3.5M5.5 14.5l-2-1.5 2-1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="video-ab-btn" class="cmd-btn" type="button" title="Цикл отрезка A–B">A–B</button>
+          <button id="video-cc-btn" class="cmd-btn" type="button" title="Субтитры (C)">CC</button>
+          <button id="video-pip" class="cmd-btn" type="button" title="Картинка в картинке">PiP</button>
+          <button id="video-fs" class="media-ico-btn" type="button" title="На весь экран (F)">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hotkeys Help Modal (F1) -->
+  <div id="hotkeys-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title" style="margin:0">Горячие клавиши</h3>
+        <button id="hotkeys-close" class="icon-btn" type="button">×</button>
+      </div>
+      <div class="hotkeys-grid">
+        <div><kbd>Ctrl+F</kbd><span>Фокус на поиске</span></div>
+        <div><kbd>Ctrl+K / P</kbd><span>Командная палитра</span></div>
+        <div><kbd>Ctrl+L / Alt+D</kbd><span>Адресная строка</span></div>
+        <div><kbd>Ctrl+T / W</kbd><span>Новая / закрыть вкладку</span></div>
+        <div><kbd>Ctrl+Shift+T</kbd><span>Вернуть закрытую вкладку</span></div>
+        <div><kbd>Ctrl+Tab</kbd><span>Переключение вкладок</span></div>
+        <div><kbd>Ctrl+\</kbd><span>В корень текущего диска</span></div>
+        <div><kbd>F3</kbd><span>Две панели</span></div>
+        <div><kbd>F11</kbd><span>Режим «Фокус»</span></div>
+        <div><kbd>Space</kbd><span>Быстрый просмотр / Пауза видео</span></div>
+        <div><kbd>Ctrl+Z / Ctrl+D</kbd><span>Отмена / Дублировать</span></div>
+        <div><kbd>Ctrl+I</kbd><span>Инвертировать выделение</span></div>
+      </div>
+      <div class="modal-actions" style="margin-top:12px">
+        <button id="hotkeys-ok" class="cmd-btn accent" type="button">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Assign Tag Modals -->
+  <div id="tag-create-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 class="modal-title">Новый тэг</h3>
+      <input id="new-tag-name" class="text-input" type="text" placeholder="Название (например: Учёба, Игры, Бэкап)..." />
+      <div id="new-tag-colors" class="tag-color-row">
+        <button type="button" class="color-swatch active" data-color="#56ccf2" style="background:#56ccf2"></button>
+        <button type="button" class="color-swatch" data-color="#34d399" style="background:#34d399"></button>
+        <button type="button" class="color-swatch" data-color="#a78bfa" style="background:#a78bfa"></button>
+        <button type="button" class="color-swatch" data-color="#fbbf24" style="background:#fbbf24"></button>
+        <button type="button" class="color-swatch" data-color="#fb7185" style="background:#fb7185"></button>
+        <button type="button" class="color-swatch" data-color="#60a5fa" style="background:#60a5fa"></button>
+        <button type="button" class="color-swatch" data-color="#2dd4bf" style="background:#2dd4bf"></button>
+      </div>
+      <div class="modal-actions">
+        <button id="tag-create-cancel" class="cmd-btn" type="button">Отмена</button>
+        <button id="tag-create-ok" class="cmd-btn accent" type="button">Создать</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tag-assign-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 class="modal-title">Назначить тэги</h3>
+      <div id="tag-assign-list" class="insp-tag-row" style="margin-bottom:14px"></div>
+      <div class="modal-actions">
+        <button id="tag-assign-close" class="cmd-btn accent" type="button">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Look Overlay -->
+  <div id="quicklook-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-ql">
+      <div class="modal-head">
+        <div style="min-width:0">
+          <h3 id="ql-title" class="modal-title" style="margin:0">Быстрый просмотр</h3>
+          <span id="ql-meta" class="muted"></span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button id="ql-copy-btn" class="cmd-btn hidden" type="button">Копировать текст</button>
+          <button id="ql-open-btn" class="cmd-btn accent" type="button">Открыть</button>
+          <button id="ql-close" class="icon-btn" type="button">×</button>
+        </div>
+      </div>
+      <div id="ql-body" class="ql-body"></div>
+    </div>
+  </div>
+
+  <!-- Tools Modal: Duplicate Finder & Empty Folders -->
+  <div id="tools-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-inspector">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" style="margin:0">Инструменты очистки и анализа</h3>
+          <span id="tools-dir-label" class="muted"></span>
+        </div>
+        <button id="tools-close" class="icon-btn" type="button">×</button>
+      </div>
+      <nav class="insp-tabs">
+        <button type="button" class="insp-tab active" data-tooltab="dups">Поиск дубликатов (SHA-256)</button>
+        <button type="button" class="insp-tab" data-tooltab="empty">Пустые папки</button>
+      </nav>
+      <div class="tools-actions-bar">
+        <button id="tools-scan-btn" class="cmd-btn accent" type="button">Сканировать текущую папку</button>
+        <span id="tools-summary" class="muted"></span>
+      </div>
+      <div id="tools-body" class="props-body"><div class="preview-empty">Нажмите «Сканировать текущую папку» для поиска.</div></div>
+    </div>
+  </div>
+
+  <!-- Compare 2 Files Modal -->
+  <div id="compare-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-inspector">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" style="margin:0">Сравнение двух файлов</h3>
+          <span id="compare-verdict" class="muted"></span>
+        </div>
+        <button id="compare-close" class="icon-btn" type="button">×</button>
+      </div>
+      <div id="compare-body" class="props-body"><div class="preview-empty">Загрузка сравнения...</div></div>
+    </div>
+  </div>
+
+  <!-- 22-Theme Gallery Modal -->
+  <div id="themes-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-inspector">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title" style="margin:0">Галерея тем (22 темы + Liquid Glass)</h3>
+          <span class="muted">Единая палитра синхронизируется с Taskbar и Диспетчером задач</span>
+        </div>
+        <button id="themes-close" class="icon-btn" type="button">×</button>
+      </div>
+      <div id="re-theme-gallery" class="props-body" style="padding-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="palette-modal" class="modal-backdrop hidden">
+    <div class="modal-card modal-palette">
+      <input id="palette-input" class="palette-input" type="text" placeholder="Команда, папка или действие..." autocomplete="off" spellcheck="false" />
+      <div id="palette-list" class="palette-list"></div>
+    </div>
+  </div>
+
+  <script src="themes.js"></script>
+  <script src="archiver.js"></script>
+  <script src="media.js"></script>
+  <script src="inspector.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

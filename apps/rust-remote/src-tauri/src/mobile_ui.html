@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#0b1019" />
+  <title>Rust Remote — Пульт ПК</title>
+  <style>
+    :root { --bg:#0b1019; --card:#141c2b; --card2:#1c263a; --border:rgba(255,255,255,.10); --txt:#f1f5fb; --muted:#94a3b8; --accent:#5470ff; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { margin:0; padding:0; background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+    body { padding-bottom:76px; }
+    .hidden { display:none !important; }
+    header { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:rgba(11,16,25,.9); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+    .brand { display:flex; align-items:center; gap:9px; font-weight:700; font-size:15px; }
+    .dot { width:9px; height:9px; border-radius:99px; background:var(--ok); box-shadow:0 0 8px rgba(34,197,94,.6); }
+    .dot.off { background:var(--err); box-shadow:none; }
+    .wrap { padding:14px; max-width:520px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:14px; }
+    .apk-banner { display:flex; align-items:center; justify-content:space-between; gap:10px; background:linear-gradient(135deg,rgba(84,112,255,.22),rgba(139,92,246,.18)); border:1px solid rgba(122,162,255,.35); border-radius:14px; padding:12px 14px; text-decoration:none; color:#fff; }
+    .apk-banner strong { font-size:13.5px; display:block; }
+    .apk-banner span { font-size:11.5px; color:#cbd5e1; }
+    .apk-btn { background:var(--accent); color:#fff; padding:7px 12px; border-radius:10px; font-size:12px; font-weight:600; white-space:nowrap; }
+    .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; }
+    .stat-box { background:var(--card2); border-radius:12px; padding:10px; text-align:center; }
+    .stat-val { font-size:18px; font-weight:700; }
+    .stat-lbl { font-size:10.5px; color:var(--muted); margin-top:2px; }
+    .timer-row { display:flex; gap:6px; margin-bottom:10px; }
+    .chip { flex:1; border:1px solid var(--border); background:var(--card2); color:var(--muted); border-radius:10px; padding:8px 4px; font-size:12px; font-weight:600; }
+    .chip.active { background:rgba(84,112,255,.24); border-color:rgba(122,162,255,.6); color:#fff; }
+    .power-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .pwr-btn { border:1px solid var(--border); background:var(--card2); color:var(--txt); border-radius:14px; padding:16px 10px; font-size:13.5px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:6px; }
+    .pwr-btn.danger { background:rgba(239,68,68,.16); border-color:rgba(239,68,68,.4); color:#fca5a5; }
+    .pwr-btn.warn { background:rgba(245,158,11,.14); border-color:rgba(245,158,11,.35); color:#fcd34d; }
+    .pwr-btn:active { transform:scale(.97); }
+    .media-row { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:8px; }
+    .m-btn { border:1px solid var(--border); background:var(--card2); color:#fff; border-radius:11px; padding:12px 0; font-size:16px; }
+    .app-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px; border-radius:12px; background:var(--card2); margin-bottom:8px; }
+    .app-info { min-width:0; flex:1; }
+    .app-title { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .app-sub { font-size:11px; color:var(--muted); }
+    .mini-btn { border:none; border-radius:9px; padding:7px 10px; font-size:11.5px; font-weight:600; background:rgba(255,255,255,.1); color:#fff; }
+    .mini-btn.red { background:rgba(239,68,68,.24); color:#fca5a5; }
+    .input { width:100%; border:1px solid var(--border); background:var(--card2); color:#fff; border-radius:11px; padding:11px 12px; font-size:14px; outline:none; }
+    .btn-primary { width:100%; border:none; background:linear-gradient(180deg,#5470ff,#3d56e8); color:#fff; border-radius:12px; padding:12px; font-size:14px; font-weight:650; margin-top:10px; }
+    .touchpad { height:210px; border-radius:14px; background:var(--card2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12.5px; touch-action:none; user-select:none; }
+    .tp-btns { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px; }
+    .hotkeys { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .screen-img { width:100%; border-radius:12px; border:1px solid var(--border); background:#000; display:block; }
+    nav { position:fixed; left:0; right:0; bottom:0; display:grid; grid-template-columns:repeat(3,1fr); background:rgba(16,22,34,.96); backdrop-filter:blur(14px); border-top:1px solid var(--border); padding:6px 8px 10px; gap:6px; }
+    nav button { border:none; background:transparent; color:var(--muted); padding:8px 4px; border-radius:11px; font-size:12px; font-weight:600; }
+    nav button.active { background:rgba(84,112,255,.22); color:#fff; }
+    .toast { position:fixed; left:50%; bottom:84px; transform:translateX(-50%); background:#1e293b; border:1px solid var(--border); color:#fff; padding:9px 14px; border-radius:99px; font-size:12.5px; z-index:40; }
+    .login-box { max-width:380px; margin:12vh auto 0; padding:0 16px; }
+  </style>
+</head>
+<body>
+  <div id="login-view" class="login-box hidden">
+    <div class="card">
+      <h2 style="margin:0 0 6px">Rust Remote</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:13px">Введите 6-значный PIN с экрана компьютера</p>
+      <input id="pin-input" class="input" type="tel" maxlength="6" placeholder="000000" style="text-align:center;font-size:22px;letter-spacing:6px" />
+      <button id="pin-submit" class="btn-primary">Подключиться</button>
+      <div id="login-err" style="color:#fca5a5;font-size:12px;margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div id="app-view" class="hidden">
+    <header>
+      <div class="brand"><span id="conn-dot" class="dot"></span><span id="host-name">ПК</span></div>
+      <button id="logout-btn" class="mini-btn">PIN</button>
+    </header>
+
+    <main class="wrap">
+      <a id="apk-link" href="/download/app.apk" class="apk-banner hidden">
+        <div><strong>Приложение Kotlin для Android</strong><span>Установить нативный APK по Wi-Fi</span></div>
+        <span class="apk-btn">Скачать</span>
+      </a>
+
+      <!-- TAB: POWER -->
+      <section id="tab-power" class="tab-sec">
+        <div class="card">
+          <div id="fg-title" style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+          <div class="stats-grid">
+            <div class="stat-box"><div id="st-cpu" class="stat-val">—</div><div class="stat-lbl">CPU</div></div>
+            <div class="stat-box"><div id="st-ram" class="stat-val">—</div><div class="stat-lbl">RAM</div></div>
+            <div class="stat-box"><div id="st-bat" class="stat-val">—</div><div class="stat-lbl">Питание</div></div>
+          </div>
+          <div id="sched-bar" class="hidden" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;background:rgba(245,158,11,.15);padding:9px 11px;border-radius:11px;font-size:12px">
+            <span id="sched-text">Таймер активен</span>
+            <button class="mini-btn red" onclick="pwr('cancel_shutdown',0)">Отменить</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:10px">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Таймер выключения / перезагрузки</div>
+          <div class="timer-row">
+            <button class="chip active" data-delay="0">Сейчас</button>
+            <button class="chip" data-delay="900">15 мин</button>
+            <button class="chip" data-delay="1800">30 мин</button>
+            <button class="chip" data-delay="3600">60 мин</button>
+          </div>
+          <div class="power-grid">
+            <button class="pwr-btn danger" onclick="pwrConfirm('shutdown')">⏻ Выключить</button>
+            <button class="pwr-btn warn" onclick="pwrConfirm('restart')">↻ Перезагрузка</button>
+            <button class="pwr-btn" onclick="pwr('sleep',0)">☾ Сон</button>
+            <button class="pwr-btn" onclick="pwrConfirm('hibernate')">❄ Гибернация</button>
+            <button class="pwr-btn" onclick="pwr('lock',0)">🔒 Блокировка</button>
+            <button class="pwr-btn" onclick="pwr('monitor_off',0)">🖥 Выкл. экран</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:10px">
+          <div style="font-size:12px;color:var(--muted)">Медиа и громкость</div>
+          <div class="media-row">
+            <button class="m-btn" onclick="med('prev')">⏮</button>
+            <button class="m-btn" onclick="med('play_pause')">⏯</button>
+            <button class="m-btn" onclick="med('next')">⏭</button>
+            <button class="m-btn" onclick="med('mute')">🔇</button>
+            <button class="m-btn" onclick="med('vol_down')">🔉</button>
+            <button class="m-btn" onclick="med('vol_up')">🔊</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: APPS -->
+      <section id="tab-apps" class="tab-sec hidden">
+        <div class="card">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Быстрый запуск</div>
+          <div class="hotkeys" style="margin-top:0">
+            <button class="mini-btn" onclick="launch('explorer')">Проводник</button>
+            <button class="mini-btn" onclick="launch('taskmgr')">Диспетчер</button>
+            <button class="mini-btn" onclick="launch('harness')">Harness</button>
+            <button class="mini-btn" onclick="launch('notepad')">Блокнот</button>
+            <button class="mini-btn" onclick="launch('calc')">Кальк.</button>
+            <button class="mini-btn" onclick="launch('browser')">Браузер</button>
+          </div>
+        </div>
+        <div class="card" style="margin-top:10px">
+          <div style="display:flex;gap:6px;margin-bottom:10px">
+            <button class="chip active" id="sub-win">Окна</button>
+            <button class="chip" id="sub-proc">Процессы</button>
+          </div>
+          <div id="apps-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB: TOUCH -->
+      <section id="tab-touch" class="tab-sec hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span style="font-size:12px;color:var(--muted)">Экран ПК</span>
+            <button class="mini-btn" onclick="refreshShot()">Обновить</button>
+          </div>
+          <img id="screen-img" class="screen-img" alt="Экран ПК" />
+        </div>
+        <div class="card" style="margin-top:10px">
+          <div id="touchpad" class="touchpad">Водите пальцем для курсора · тап = ЛКМ</div>
+          <div class="tp-btns">
+            <button class="mini-btn" onclick="clk('left')">ЛКМ</button>
+            <button class="mini-btn" onclick="clk('right')">ПКМ</button>
+            <button class="mini-btn" onclick="scr(120)">▲</button>
+            <button class="mini-btn" onclick="scr(-120)">▼</button>
+          </div>
+          <div class="hotkeys">
+            <button class="mini-btn" onclick="hk('alt_f4')">Alt+F4</button>
+            <button class="mini-btn" onclick="hk('win_d')">Win+D</button>
+            <button class="mini-btn" onclick="hk('alt_tab')">Alt+Tab</button>
+            <button class="mini-btn" onclick="hk('esc')">Esc</button>
+            <button class="mini-btn" onclick="hk('space')">Space</button>
+            <button class="mini-btn" onclick="hk('enter')">Enter</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:10px">
+            <input id="type-inp" class="input" placeholder="Ввести текст на ПК..." />
+            <button class="mini-btn" style="background:var(--accent);padding:0 14px" onclick="sendType()">OK</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav>
+      <button class="active" data-tab="power">Питание</button>
+      <button data-tab="apps">Приложения</button>
+      <button data-tab="touch">Тачпад</button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let pin = new URLSearchParams(location.search).get('pin') || localStorage.getItem('rr_pin') || '';
+    let delaySecs = 0;
+    let appsSub = 'win';
+    let lastApps = { windows: [], processes: [] };
+    let toastTimer = null;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', 'X-Remote-Pin': pin, ...(opts.headers || {}) },
+      });
+      if (res.status === 401) { showLogin('Неверный PIN'); throw new Error('401'); }
+      return res.json();
+    }
+
+    function showLogin(err = '') {
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('login-err').textContent = err;
+    }
+
+    async function boot() {
+      try {
+        const ping = await fetch('/api/ping').then(r => r.json());
+        if (ping.apk_ready) document.getElementById('apk-link').classList.remove('hidden');
+        document.getElementById('host-name').textContent = ping.hostname || 'ПК';
+      } catch {}
+      if (!pin) return showLogin();
+      try {
+        await refreshStatus();
+        localStorage.setItem('rr_pin', pin);
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('app-view').classList.remove('hidden');
+        setInterval(() => { if (!document.getElementById('app-view').classList.contains('hidden')) refreshStatus(); }, 2500);
+      } catch {}
+    }
+
+    async function refreshStatus() {
+      const s = await api('/api/status');
+      document.getElementById('conn-dot').classList.remove('off');
+      document.getElementById('host-name').textContent = s.hostname;
+      document.getElementById('fg-title').textContent = s.foreground_title || 'Рабочий стол';
+      document.getElementById('st-cpu').textContent = Math.round(s.cpu_percent) + '%';
+      document.getElementById('st-ram').textContent = Math.round(s.ram_percent) + '%';
+      document.getElementById('st-bat').textContent = s.battery_percent != null ? s.battery_percent + '%' : (s.on_ac ? 'Сеть' : 'Бат.');
+      const sb = document.getElementById('sched-bar');
+      if (s.scheduled_power) { sb.classList.remove('hidden'); document.getElementById('sched-text').textContent = s.scheduled_power; }
+      else sb.classList.add('hidden');
+    }
+
+    async function refreshApps() {
+      lastApps = await api('/api/apps');
+      renderApps();
+    }
+
+    function renderApps() {
+      const el = document.getElementById('apps-list');
+      if (appsSub === 'win') {
+        el.innerHTML = lastApps.windows.map(w => `
+          <div class="app-row">
+            <div class="app-info"><div class="app-title">${esc(w.title)}</div><div class="app-sub">${esc(w.exe_name)} · ${w.mem_mb} МБ</div></div>
+            <button class="mini-btn" onclick="focusWin(${w.hwnd})">▲</button>
+            <button class="mini-btn red" onclick="closeWin(${w.hwnd})">Закр.</button>
+          </div>`).join('') || '<div style="color:var(--muted);font-size:12px">Нет открытых окон</div>';
+      } else {
+        el.innerHTML = lastApps.processes.map(p => `
+          <div class="app-row">
+            <div class="app-info"><div class="app-title">${esc(p.name)}</div><div class="app-sub">PID ${p.pid} · ${p.mem_mb} МБ</div></div>
+            <button class="mini-btn red" onclick="killPid(${p.pid})">Снять</button>
+          </div>`).join('');
+      }
+    }
+
+    function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    async function pwr(action, d) { const r = await api('/api/power', { method:'POST', body:JSON.stringify({ action, delay_secs: d }) }); toast(r.message || r.error || 'OK'); refreshStatus(); }
+    function pwrConfirm(a) { const map={shutdown:'Выключить ПК',restart:'Перезагрузить ПК',hibernate:'Гибернация'}; if (confirm(map[a] + (delaySecs ? ` через ${delaySecs/60} мин?` : '?'))) pwr(a, delaySecs); }
+    async function med(action) { await api('/api/media', { method:'POST', body:JSON.stringify({ action }) }); }
+    async function launch(target) { const r = await api('/api/app/launch', { method:'POST', body:JSON.stringify({ target }) }); toast(r.message || 'Запущено'); }
+    async function closeWin(hwnd) { await api('/api/app/close', { method:'POST', body:JSON.stringify({ hwnd }) }); setTimeout(refreshApps, 500); }
+    async function focusWin(hwnd) { await api('/api/app/focus', { method:'POST', body:JSON.stringify({ hwnd }) }); }
+    async function killPid(pid) { if (!confirm('Завершить PID ' + pid + '?')) return; const r = await api('/api/app/kill', { method:'POST', body:JSON.stringify({ pid }) }); toast(r.message || r.error || 'Готово'); setTimeout(refreshApps, 500); }
+    async function clk(button) { await api('/api/input', { method:'POST', body:JSON.stringify({ kind:'click', button }) }); }
+    async function scr(delta) { await api('/api/input', { method:'POST', body:JSON.stringify({ kind:'scroll', delta }) }); }
+    async function hk(combo) { await api('/api/input', { method:'POST', body:JSON.stringify({ kind:'hotkey', combo }) }); }
+    async function sendType() { const inp = document.getElementById('type-inp'); if (!inp.value) return; await api('/api/input', { method:'POST', body:JSON.stringify({ kind:'text', text: inp.value }) }); inp.value=''; toast('Отправлено'); }
+    function refreshShot() { document.getElementById('screen-img').src = '/api/screenshot?pin=' + encodeURIComponent(pin) + '&t=' + Date.now(); }
+
+    document.getElementById('pin-submit').onclick = () => { pin = document.getElementById('pin-input').value.trim(); boot(); };
+    document.getElementById('logout-btn').onclick = () => { localStorage.removeItem('rr_pin'); pin=''; showLogin(); };
+    document.querySelectorAll('[data-delay]').forEach(b => b.onclick = () => { delaySecs = Number(b.dataset.delay); document.querySelectorAll('[data-delay]').forEach(x => x.classList.toggle('active', x===b)); });
+    document.getElementById('sub-win').onclick = () => { appsSub='win'; document.getElementById('sub-win').classList.add('active'); document.getElementById('sub-proc').classList.remove('active'); renderApps(); };
+    document.getElementById('sub-proc').onclick = () => { appsSub='proc'; document.getElementById('sub-proc').classList.add('active'); document.getElementById('sub-win').classList.remove('active'); renderApps(); };
+    document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x===b));
+      document.querySelectorAll('.tab-sec').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + b.dataset.tab).classList.remove('hidden');
+      if (b.dataset.tab === 'apps') refreshApps();
+      if (b.dataset.tab === 'touch') refreshShot();
+    });
+
+    // Touchpad drag & tap
+    const tp = document.getElementById('touchpad');
+    let lx=0, ly=0, moved=false, lastMove=0;
+    tp.addEventListener('touchstart', e => { const t=e.touches[0]; lx=t.clientX; ly=t.clientY; moved=false; }, { passive:true });
+    tp.addEventListener('touchmove', e => {
+      const t=e.touches[0]; const dx=Math.round((t.clientX-lx)*1.8); const dy=Math.round((t.clientY-ly)*1.8);
+      if (Math.abs(dx)+Math.abs(dy)>1) { moved=true; lx=t.clientX; ly=t.clientY; const now=Date.now(); if (now-lastMove>28) { lastMove=now; api('/api/input',{method:'POST',body:JSON.stringify({kind:'move',dx,dy})}).catch(()=>{}); } }
+    }, { passive:true });
+    tp.addEventListener('touchend', () => { if (!moved) clk('left'); });
+
+    boot();
+  </script>
+</body>
+</html>

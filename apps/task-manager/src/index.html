@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Диспетчер задач</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="themes.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar Navigation (Windows 11 style) -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <polyline points="3,14 7.5,14 10,6.5 14,17.5 16.5,11 21,11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="app-title">Диспетчер задач</span>
+          <span class="app-sub">Windows API · Rust</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" role="tablist" aria-label="Разделы">
+        <div id="nav-pill-indicator" class="nav-pill-indicator" aria-hidden="true"></div>
+        <button class="nav-btn active" type="button" role="tab" aria-selected="true" data-tab="processes" title="Ctrl+1">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.2" stroke="currentColor" stroke-width="1.5"/></svg>
+          <span>Процессы</span>
+        </button>
+        <button class="nav-btn" type="button" role="tab" aria-selected="false" data-tab="performance" title="Ctrl+2">
+          <svg viewBox="0 0 20 20" fill="none"><polyline points="2.5,12 6,12 8,5.5 12,15 14.5,9.5 17.5,9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Производительность</span>
+        </button>
+        <button class="nav-btn" type="button" role="tab" aria-selected="false" data-tab="details" title="Ctrl+3">
+          <svg viewBox="0 0 20 20" fill="none"><line x1="3" y1="5.5" x2="17" y2="5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="3" y1="14.5" x2="12.5" y2="14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Подробности</span>
+        </button>
+        <button class="nav-btn" type="button" role="tab" aria-selected="false" data-tab="services" title="Ctrl+4">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.8v2M10 15.2v2M2.8 10h2M15.2 10h2M4.9 4.9l1.4 1.4M13.7 13.7l1.4 1.4M15.1 4.9l-1.4 1.4M6.3 13.7l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Службы</span>
+        </button>
+        <button class="nav-btn" type="button" role="tab" aria-selected="false" data-tab="startup" title="Ctrl+5">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M10 3.5v6.5M6.2 5.7a6 6 0 1 0 7.6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Автозагрузка</span>
+        </button>
+        <button class="nav-btn" type="button" role="tab" aria-selected="false" data-tab="users" title="Ctrl+6">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="7" r="3.2" stroke="currentColor" stroke-width="1.5"/><path d="M4 16.5c.8-3 3.2-4.6 6-4.6s5.2 1.6 6 4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Пользователи</span>
+        </button>
+        <div class="nav-spacer"></div>
+        <button class="nav-btn" type="button" role="tab" aria-selected="false" data-tab="settings" title="Ctrl+7">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="2.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.5l1.1 2 2.2.3-.5 2.2 1.6 1.6-1.6 1.6.5 2.2-2.2.3L10 17.5l-1.1-2-2.2-.3.5-2.2L5.6 11.4l1.6-1.6-.5-2.2 2.2-.3L10 2.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          <span>Настройки</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="elev-badge" class="elev-badge">
+          <span class="elev-dot"></span>
+          <span id="elev-text">Обычный режим</span>
+        </div>
+        <button id="admin-restart-btn" class="btn-ghost-sm" type="button" title="Перезапустить с правами администратора (UAC)">
+          <svg viewBox="0 0 20 20" fill="none" class="ico-svg ico-green"><path d="M10 2.5l6 2.5v4.5c0 4-2.5 6.8-6 8-3.5-1.2-6-4-6-8V5l6-2.5z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          От имени адм.
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Top Command Header -->
+      <header class="topbar">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6" />
+            <line x1="13.2" y1="13.2" x2="17" y2="17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Поиск процессов, служб, программ..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="search-clear" class="search-clear hidden" type="button" title="Очистить поиск">×</button>
+        </div>
+
+        <div class="live-telemetry" aria-label="Системные показатели">
+          <span class="tel-item" title="Загрузка ЦП"><span class="tel-k">CPU</span><span class="tel-v" id="top-cpu-val">--%</span></span>
+          <span class="tel-sep">·</span>
+          <span class="tel-item" title="Оперативная память"><span class="tel-k">RAM</span><span class="tel-v" id="top-ram-val">--%</span></span>
+          <span class="tel-sep">·</span>
+          <span class="tel-item tel-net" title="Сетевая активность"><span class="tel-v" id="top-net-val">↓ 0 К ↑ 0 К</span></span>
+        </div>
+
+        <div class="global-actions">
+          <button id="cmd-palette-btn" class="btn-tool" type="button" title="Командная палитра (Ctrl+K)">
+            <span>Ctrl+K</span>
+          </button>
+          <button id="open-themes-btn" class="btn-tool" type="button" title="Галерея тем (22 темы + Liquid Glass)">
+            <span style="width:11px;height:11px;border-radius:50%;background:conic-gradient(#67e8f9,#a78bfa,#fb7185,#fbbf24,#34d399,#67e8f9);display:inline-block"></span>
+            <span>Темы</span>
+          </button>
+          <button id="open-explorer-btn" class="btn-tool" type="button" title="Открыть Проводник на Rust">
+            <svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M1.8 4.2A1.2 1.2 0 0 1 3 3h3l1.2 1.4H13a1.2 1.2 0 0 1 1.2 1.2v6A1.2 1.2 0 0 1 13 12.8H3A1.2 1.2 0 0 1 1.8 11.6V4.2z" stroke="currentColor" stroke-width="1.3"/></svg>
+            <span>Проводник</span>
+          </button>
+          <button id="new-task-btn" class="btn-tool" type="button" title="Запустить новую задачу">
+            <svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <span>Задача</span>
+          </button>
+          <button id="topmost-btn" class="btn-tool btn-icon-only" type="button" title="Поверх всех окон">
+            <svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M10 2.5l3.5 3.5-1.7.8-2.1 2.1.4 2.4-1.2 1.2L6.5 10l-3 3-.5-.5 3-3-2.5-2.4 1.2-1.2 2.4.4L9.2 4.2 10 2.5z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="dropdown-wrap">
+            <button id="speed-btn" class="btn-tool" type="button" title="Скорость обновления">
+              <span id="speed-label">1 с</span>
+              <svg viewBox="0 0 12 12" fill="none" class="ico-caret"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="speed-menu" class="dropdown-menu hidden">
+              <button type="button" data-speed="500">Быстро (0.5 с)</button>
+              <button type="button" data-speed="1000" class="active">Обычно (1 с)</button>
+              <button type="button" data-speed="3000">Медленно (3 с)</button>
+              <button type="button" data-speed="0">Пауза</button>
+            </div>
+          </div>
+          <button id="refresh-btn" class="btn-tool btn-icon-only" type="button" title="Обновить сейчас (F5)">
+            <svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.8h-2.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="dropdown-wrap">
+            <button id="tools-btn" class="btn-tool" type="button" title="Системные утилиты Windows">
+              <svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M9.8 2.6a3.2 3.2 0 0 0-3.9 3.9L2.8 9.6a1.1 1.1 0 0 0 0 1.6l2 2a1.1 1.1 0 0 0 1.6 0l3.1-3.1a3.2 3.2 0 0 0 3.9-3.9l-1.9 1.9-2-2 1.9-1.9z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
+              <span>Утилиты</span>
+              <svg viewBox="0 0 12 12" fill="none" class="ico-caret"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="tools-menu" class="dropdown-menu hidden dropdown-right">
+              <button type="button" data-tool="resmon">Монитор ресурсов (resmon)</button>
+              <button type="button" data-tool="perfmon">Системный монитор (perfmon)</button>
+              <button type="button" data-tool="services">Службы (services.msc)</button>
+              <button type="button" data-tool="eventvwr">Просмотр событий (eventvwr)</button>
+              <button type="button" data-tool="compmgmt">Управление компьютером</button>
+              <button type="button" data-tool="msinfo32">Сведения о системе (msinfo32)</button>
+              <div class="menu-sep"></div>
+              <button type="button" data-tool="regedit">Редактор реестра (regedit)</button>
+              <button type="button" data-tool="powershell">PowerShell</button>
+              <button type="button" data-tool="cmd">Командная строка (CMD)</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div id="alert-banner" class="alert-banner hidden" role="alert">
+        <span id="alert-text"></span>
+        <button id="alert-close" class="alert-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+
+      <main class="content">
+        <!-- 1. Процессы -->
+        <section id="tab-processes" class="tab-panel active" role="tabpanel">
+          <div class="view-toolbar">
+            <div class="toolbar-left">
+              <h2 class="view-title">Процессы</h2>
+              <span id="proc-count" class="view-badge">0</span>
+              <button id="group-toggle-btn" class="btn-chip active" type="button">
+                Группировка
+              </button>
+              <button id="lock-order-btn" class="btn-chip" type="button" title="Зафиксировать порядок строк (при наведении порядок также фиксируется автоматически)">
+                <svg viewBox="0 0 16 16" fill="none" class="ico-svg"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.3"/></svg>
+                <span>Фиксация</span>
+              </button>
+            </div>
+            <div class="toolbar-right">
+              <button id="proc-props-btn" class="btn-secondary" type="button" disabled>Свойства</button>
+              <button id="proc-eco-btn" class="btn-secondary" type="button" disabled title="Режим эффективности (EcoQoS)">Эко-режим</button>
+              <button id="proc-suspend-btn" class="btn-secondary" type="button" disabled>Пауза</button>
+              <button id="kill-btn" class="btn-danger" type="button" disabled>Снять задачу</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div id="proc-scroll" class="table-scroll">
+              <table class="data-table proc-table">
+                <thead>
+                  <tr>
+                    <th class="col-pid sortable" data-table="proc" data-sort="pid">PID <span class="sort-indicator"></span></th>
+                    <th class="col-name sortable sorted-asc" data-table="proc" data-sort="name">Имя <span class="sort-indicator">▲</span></th>
+                    <th class="col-status sortable" data-table="proc" data-sort="status">Статус <span class="sort-indicator"></span></th>
+                    <th class="col-cpu sortable num" data-table="proc" data-sort="cpu_percent">CPU % <span class="sort-indicator"></span></th>
+                    <th class="col-threads sortable num" data-table="proc" data-sort="threads">Потоки <span class="sort-indicator"></span></th>
+                    <th class="col-mem sortable num" data-table="proc" data-sort="mem_mb">Память (МБ) <span class="sort-indicator"></span></th>
+                  </tr>
+                </thead>
+                <tbody id="proc-tbody">
+                  <tr><td colspan="6" class="empty-row">Загрузка процессов...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Производительность -->
+        <section id="tab-performance" class="tab-panel" role="tabpanel">
+          <div class="perf-shell">
+            <aside class="perf-subnav">
+              <button class="perf-sub-btn active" type="button" data-perf="cpu">
+                <div class="perf-sub-top">
+                  <span class="pill-dot cpu-dot"></span>
+                  <strong>ЦП</strong>
+                </div>
+                <span class="perf-sub-val" id="sub-cpu-val">0%</span>
+                <canvas id="spark-cpu" class="sparkline"></canvas>
+              </button>
+              <button class="perf-sub-btn" type="button" data-perf="ram">
+                <div class="perf-sub-top">
+                  <span class="pill-dot ram-dot"></span>
+                  <strong>Память</strong>
+                </div>
+                <span class="perf-sub-val" id="sub-ram-val">0%</span>
+                <canvas id="spark-ram" class="sparkline"></canvas>
+              </button>
+              <button class="perf-sub-btn" type="button" data-perf="disks">
+                <div class="perf-sub-top">
+                  <span class="pill-dot disk-dot"></span>
+                  <strong>Диски</strong>
+                </div>
+                <span class="perf-sub-val" id="sub-disk-val">--</span>
+              </button>
+              <button class="perf-sub-btn" type="button" data-perf="gpu">
+                <div class="perf-sub-top">
+                  <span class="pill-dot gpu-dot"></span>
+                  <strong>GPU</strong>
+                </div>
+                <span class="perf-sub-val" id="sub-gpu-val">--</span>
+              </button>
+              <button class="perf-sub-btn" type="button" data-perf="network">
+                <div class="perf-sub-top">
+                  <span class="pill-dot net-dot"></span>
+                  <strong>Сеть</strong>
+                </div>
+                <span class="perf-sub-val" id="sub-net-val">0 Кбит/с</span>
+                <canvas id="spark-net" class="sparkline"></canvas>
+              </button>
+            </aside>
+
+            <div class="perf-main">
+              <!-- Subview: CPU -->
+              <div id="perf-view-cpu" class="perf-view active">
+                <div class="perf-card full">
+                  <div class="perf-card-header">
+                    <div>
+                      <h2 class="perf-title">ЦП (CPU)</h2>
+                      <p class="perf-subtitle" id="perf-cpu-brand">Загрузка информации...</p>
+                    </div>
+                    <div class="perf-header-right">
+                      <button id="copy-cpu-summary-btn" class="btn-chip" type="button" title="Скопировать сводку системы">Копировать сводку</button>
+                      <button id="cpu-mode-btn" class="btn-chip" type="button">По логическим ядрам</button>
+                      <div class="perf-hero cpu-accent" id="perf-cpu-val">0.0%</div>
+                    </div>
+                  </div>
+                  <div id="cpu-overall-wrap" class="chart-wrap lg">
+                    <canvas id="cpu-chart"></canvas>
+                  </div>
+                  <div id="cpu-cores-grid" class="cores-grid hidden"></div>
+                  <div class="chart-axis-labels">
+                    <span>60 сек назад</span>
+                    <span>0</span>
+                  </div>
+                  <div class="perf-stats-grid">
+                    <div class="stat-item"><span class="stat-label">Логические ядра</span><span class="stat-value" id="perf-cpu-cores">--</span></div>
+                    <div class="stat-item"><span class="stat-label">Процессы</span><span class="stat-value" id="perf-proc-total">--</span></div>
+                    <div class="stat-item"><span class="stat-label">Потоки</span><span class="stat-value" id="perf-threads-total">--</span></div>
+                    <div class="stat-item"><span class="stat-label">Дескрипторы</span><span class="stat-value" id="perf-handles-total">--</span></div>
+                    <div class="stat-item"><span class="stat-label">Время работы</span><span class="stat-value" id="perf-uptime">--</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Subview: RAM -->
+              <div id="perf-view-ram" class="perf-view">
+                <div class="perf-card full">
+                  <div class="perf-card-header">
+                    <div>
+                      <h2 class="perf-title">Память (RAM)</h2>
+                      <p class="perf-subtitle" id="perf-ram-sub">Физическая оперативная память за 60 сек</p>
+                    </div>
+                    <div class="perf-hero ram-accent" id="perf-ram-percent">0.0%</div>
+                  </div>
+                  <div class="chart-wrap lg">
+                    <canvas id="ram-chart"></canvas>
+                  </div>
+                  <div class="chart-axis-labels">
+                    <span>60 сек назад</span>
+                    <span>0</span>
+                  </div>
+                  <div class="perf-stats-grid">
+                    <div class="stat-item"><span class="stat-label">Используется</span><span class="stat-value" id="perf-ram-used">--</span></div>
+                    <div class="stat-item"><span class="stat-label">Доступно</span><span class="stat-value" id="perf-ram-avail">--</span></div>
+                    <div class="stat-item"><span class="stat-label">Всего</span><span class="stat-value" id="perf-ram-total">--</span></div>
+                    <div class="stat-item"><span class="stat-label">Выделено (Commit)</span><span class="stat-value" id="perf-ram-commit">--</span></div>
+                    <div class="stat-item"><span class="stat-label">Кэшировано</span><span class="stat-value" id="perf-ram-cache">--</span></div>
+                    <div class="stat-item"><span class="stat-label">Выгружаемый пул</span><span class="stat-value" id="perf-ram-paged">--</span></div>
+                    <div class="stat-item"><span class="stat-label">Невыгружаемый пул</span><span class="stat-value" id="perf-ram-nonpaged">--</span></div>
+                  </div>
+                </div>
+                <div class="perf-card full" style="margin-top:12px">
+                  <div class="perf-card-header" style="margin-bottom:8px">
+                    <div>
+                      <h3 class="perf-title" style="font-size:14.5px">Топ-8 процессов по памяти</h3>
+                      <p class="perf-subtitle">Нажмите на процесс для открытия инспектора свойств</p>
+                    </div>
+                  </div>
+                  <div id="ram-top-list" class="ram-top-list"></div>
+                </div>
+              </div>
+
+              <!-- Subview: GPU & Power -->
+              <div id="perf-view-gpu" class="perf-view">
+                <div class="perf-card full">
+                  <div class="perf-card-header">
+                    <div>
+                      <h2 class="perf-title">Графические адаптеры (DXGI)</h2>
+                      <p class="perf-subtitle">Видеокарты и выделенная память через CreateDXGIFactory1</p>
+                    </div>
+                  </div>
+                  <div id="gpu-grid" class="cards-grid"></div>
+                </div>
+                <div class="perf-card full" style="margin-top:12px">
+                  <div class="perf-card-header">
+                    <div>
+                      <h3 class="perf-title" style="font-size:14.5px">Питание и батарея</h3>
+                      <p class="perf-subtitle">GetSystemPowerStatus</p>
+                    </div>
+                    <span id="power-badge" class="badge">--</span>
+                  </div>
+                  <div id="power-stats" class="perf-stats-grid"></div>
+                </div>
+              </div>
+
+              <!-- Subview: Disks -->
+              <div id="perf-view-disks" class="perf-view">
+                <div class="perf-card full">
+                  <div class="perf-card-header">
+                    <div>
+                      <h2 class="perf-title">Логические диски</h2>
+                      <p class="perf-subtitle">Данные Windows API (GetLogicalDriveStringsW / GetDiskFreeSpaceExW)</p>
+                    </div>
+                  </div>
+                  <div id="disks-grid" class="cards-grid"></div>
+                </div>
+              </div>
+
+              <!-- Subview: Network -->
+              <div id="perf-view-network" class="perf-view">
+                <div class="perf-card full">
+                  <div class="perf-card-header">
+                    <div>
+                      <h2 class="perf-title">Сеть</h2>
+                      <p class="perf-subtitle">Суммарная скорость адаптеров за 60 сек (GetIfTable2)</p>
+                    </div>
+                    <div class="net-heroes">
+                      <span class="net-rx">↓ <strong id="perf-net-rx">0 Кбит/с</strong></span>
+                      <span class="net-tx">↑ <strong id="perf-net-tx">0 Кбит/с</strong></span>
+                    </div>
+                  </div>
+                  <div class="chart-wrap md">
+                    <canvas id="net-chart"></canvas>
+                  </div>
+                  <div class="chart-axis-labels">
+                    <span>60 сек назад</span>
+                    <span>Приём (голубой) · Отдача (сиреневый)</span>
+                  </div>
+                  <div id="network-list" class="cards-grid compact"></div>
+                </div>
+                <div class="perf-card full" style="margin-top:12px">
+                  <div class="perf-card-header" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+                    <div>
+                      <h3 class="perf-title" style="font-size:14.5px">Активные порты TCP / UDP</h3>
+                      <p class="perf-subtitle">GetExtendedTcpTable / GetExtendedUdpTable · нажмите строку для инспектора PID</p>
+                    </div>
+                    <div class="ports-toolbar">
+                      <input id="ports-filter" class="text-input sm-inp" type="text" placeholder="Порт, IP или процесс..." />
+                      <select id="ports-state" class="select-input">
+                        <option value="all">Все</option>
+                        <option value="LISTENING">LISTENING</option>
+                        <option value="ESTABLISHED">ESTABLISHED</option>
+                      </select>
+                      <button id="ports-refresh-btn" class="btn-secondary sm" type="button">Обновить</button>
+                      <button id="ports-export-btn" class="btn-secondary sm" type="button">Экспорт CSV</button>
+                    </div>
+                  </div>
+                  <div class="table-card" style="max-height:280px">
+                    <div class="table-scroll">
+                      <table class="data-table ports-table">
+                        <thead>
+                          <tr>
+                            <th style="width:58px">Прото</th>
+                            <th style="width:160px">Локальный адрес</th>
+                            <th style="width:160px">Удалённый адрес</th>
+                            <th style="width:110px">Состояние</th>
+                            <th class="num" style="width:68px">PID</th>
+                            <th>Процесс</th>
+                          </tr>
+                        </thead>
+                        <tbody id="ports-tbody">
+                          <tr><td colspan="6" class="empty-row">Нажмите «Обновить» для загрузки соединений...</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Подробности -->
+        <section id="tab-details" class="tab-panel" role="tabpanel">
+          <div class="view-toolbar">
+            <div class="toolbar-left">
+              <h2 class="view-title">Подробности</h2>
+              <span id="det-count" class="view-badge">0</span>
+              <button id="tree-toggle-btn" class="btn-chip" type="button">Дерево процессов</button>
+            </div>
+            <div class="toolbar-right">
+              <button id="det-props-btn" class="btn-secondary" type="button" disabled>Свойства</button>
+              <button id="det-affinity-btn" class="btn-secondary" type="button" disabled>Сходство ядер</button>
+              <button id="det-dump-btn" class="btn-secondary" type="button" disabled>Дамп (.dmp)</button>
+              <button id="det-kill-btn" class="btn-danger" type="button" disabled>Снять задачу</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div id="det-scroll" class="table-scroll">
+              <table class="data-table det-table">
+                <thead>
+                  <tr>
+                    <th class="sortable sorted-asc" style="width:190px" data-table="det" data-sort="name">Имя <span class="sort-indicator">▲</span></th>
+                    <th class="sortable num" style="width:68px" data-table="det" data-sort="pid">PID <span class="sort-indicator"></span></th>
+                    <th class="sortable num" style="width:68px" data-table="det" data-sort="ppid">PPID <span class="sort-indicator"></span></th>
+                    <th class="sortable" style="width:110px" data-table="det" data-sort="status">Статус <span class="sort-indicator"></span></th>
+                    <th class="sortable" style="width:140px" data-table="det" data-sort="user">Пользователь <span class="sort-indicator"></span></th>
+                    <th class="sortable" style="width:58px" data-table="det" data-sort="arch">Арх. <span class="sort-indicator"></span></th>
+                    <th class="sortable" style="width:118px" data-table="det" data-sort="priority_label">Приоритет <span class="sort-indicator"></span></th>
+                    <th class="sortable num" style="width:76px" data-table="det" data-sort="cpu_percent">CPU % <span class="sort-indicator"></span></th>
+                    <th class="sortable num" style="width:94px" data-table="det" data-sort="mem_mb">Раб. набор <span class="sort-indicator"></span></th>
+                    <th class="sortable num" style="width:94px" data-table="det" data-sort="private_mb">Частная <span class="sort-indicator"></span></th>
+                    <th class="sortable num" style="width:70px" data-table="det" data-sort="handles">Дескр. <span class="sort-indicator"></span></th>
+                    <th class="sortable num" style="width:68px" data-table="det" data-sort="threads">Потоки <span class="sort-indicator"></span></th>
+                    <th style="width:280px">Полный путь</th>
+                  </tr>
+                </thead>
+                <tbody id="det-tbody">
+                  <tr><td colspan="13" class="empty-row">Загрузка подробностей...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Службы -->
+        <section id="tab-services" class="tab-panel" role="tabpanel">
+          <div class="view-toolbar">
+            <div class="toolbar-left">
+              <h2 class="view-title">Службы Windows</h2>
+              <span id="svc-count" class="view-badge">0</span>
+              <select id="svc-filter" class="select-input">
+                <option value="all">Все службы</option>
+                <option value="running">Выполняются</option>
+                <option value="stopped">Остановлены</option>
+              </select>
+            </div>
+            <div class="toolbar-right">
+              <button id="svc-start-btn" class="btn-secondary" type="button" disabled>Запустить</button>
+              <button id="svc-stop-btn" class="btn-secondary" type="button" disabled>Остановить</button>
+              <button id="svc-restart-btn" class="btn-secondary" type="button" disabled>Перезапустить</button>
+              <button id="svc-goto-pid-btn" class="btn-secondary" type="button" disabled>К процессу</button>
+              <button id="svc-msc-btn" class="btn-secondary" type="button">services.msc</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div id="svc-scroll" class="table-scroll">
+              <table class="data-table svc-table">
+                <thead>
+                  <tr>
+                    <th style="width:220px">Имя службы</th>
+                    <th style="width:auto">Описание</th>
+                    <th class="num" style="width:85px">PID</th>
+                    <th style="width:140px">Состояние</th>
+                  </tr>
+                </thead>
+                <tbody id="svc-tbody">
+                  <tr><td colspan="4" class="empty-row">Нажмите «Обновить» или дождитесь загрузки...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Автозагрузка -->
+        <section id="tab-startup" class="tab-panel" role="tabpanel">
+          <div class="view-toolbar">
+            <div class="toolbar-left">
+              <h2 class="view-title">Автозагрузка</h2>
+              <span id="startup-count" class="view-badge">0</span>
+            </div>
+            <div class="toolbar-right">
+              <button id="startup-toggle-btn" class="btn-secondary" type="button" disabled>Включить / Отключить</button>
+              <button id="startup-open-btn" class="btn-secondary" type="button" disabled>Открыть папку</button>
+              <button id="startup-refresh-btn" class="btn-secondary" type="button">Обновить</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:220px">Имя</th>
+                    <th style="width:90px">Раздел</th>
+                    <th style="width:120px">Состояние</th>
+                    <th style="width:auto">Команда запуска</th>
+                  </tr>
+                </thead>
+                <tbody id="startup-tbody">
+                  <tr><td colspan="4" class="empty-row">Загрузка автозагрузки...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Пользователи -->
+        <section id="tab-users" class="tab-panel" role="tabpanel">
+          <div class="view-toolbar">
+            <div class="toolbar-left">
+              <h2 class="view-title">Пользователи и сессии</h2>
+              <span id="users-count" class="view-badge">0</span>
+            </div>
+          </div>
+          <div id="users-grid" class="users-grid"></div>
+        </section>
+
+        <!-- 7. Настройки -->
+        <section id="tab-settings" class="tab-panel" role="tabpanel">
+          <div class="view-toolbar">
+            <div class="toolbar-left">
+              <h2 class="view-title">Настройки</h2>
+            </div>
+          </div>
+          <div class="settings-list">
+            <div class="setting-featured">
+              <div class="setting-featured-top">
+                <div>
+                  <strong>Системный Диспетчер задач Windows (Ctrl+Shift+Esc)</strong>
+                  <span>Заменяет стандартный <code>taskmgr.exe</code> через Image File Execution Options (IFEO)</span>
+                </div>
+                <span id="def-tm-badge" class="badge">Проверка...</span>
+              </div>
+              <div class="setting-featured-path" id="def-tm-path">—</div>
+              <div class="setting-featured-actions">
+                <button id="def-tm-toggle-btn" class="btn-primary" type="button">Сделать основным</button>
+                <button id="def-tm-admin-btn" class="btn-secondary hidden" type="button"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M8 1.8l5 2v3.7c0 3.3-2.1 5.7-5 6.7-2.9-1-5-3.4-5-6.7V3.8l5-2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg> Перезапустить от имени администратора</button>
+              </div>
+              <span class="setting-featured-hint">Не перемещайте и не удаляйте exe-файл, пока замена включена. Вернуть стандартный Диспетчер задач можно здесь же в один клик.</span>
+            </div>
+            <label class="setting-row">
+              <div>
+                <strong>Начальная вкладка при запуске</strong>
+                <span>Какой раздел открывать при старте приложения</span>
+              </div>
+              <select id="set-default-tab" class="select-input">
+                <option value="processes">Процессы</option>
+                <option value="performance">Производительность</option>
+                <option value="details">Подробности</option>
+                <option value="services">Службы</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Частота обновления по умолчанию</strong>
+                <span>Интервал опроса Windows API</span>
+              </div>
+              <select id="set-poll-ms" class="select-input">
+                <option value="500">Быстро (0.5 с)</option>
+                <option value="1000">Обычно (1 с)</option>
+                <option value="3000">Медленно (3 с)</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Подтверждать завершение процесса</strong>
+                <span>Показывать окно подтверждения перед «Снять задачу»</span>
+              </div>
+              <input id="set-confirm-kill" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Поверх всех окон</strong>
+                <span>Закреплять окно Диспетчера задач поверх других приложений</span>
+              </div>
+              <input id="set-always-top" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Компактные строки таблиц</strong>
+                <span>Уменьшает вертикальные отступы для большего числа строк</span>
+              </div>
+              <input id="set-compact" type="checkbox" />
+            </label>
+            <div class="setting-featured" style="gap:10px">
+              <div class="setting-featured-top">
+                <div>
+                  <strong>Галерея тем (22 темы + Liquid Glass)</strong>
+                  <span>Синхронизируется с Rust Taskbar и Проводником</span>
+                </div>
+                <button id="open-taskbar-btn" class="btn-secondary sm" type="button">Открыть Rust Taskbar</button>
+              </div>
+              <div id="settings-theme-gallery"></div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong>Акцентный цвет</strong>
+                <span>Цвет подсветки вкладок, графиков и выделения</span>
+              </div>
+              <div class="accent-swatches" id="accent-swatches">
+                <button type="button" class="swatch" data-accent="cyan" title="Cyan" style="background:#60cdff"></button>
+                <button type="button" class="swatch" data-accent="emerald" title="Emerald" style="background:#34d399"></button>
+                <button type="button" class="swatch" data-accent="violet" title="Violet" style="background:#a78bfa"></button>
+                <button type="button" class="swatch" data-accent="amber" title="Amber" style="background:#fbbf24"></button>
+                <button type="button" class="swatch" data-accent="mono" title="Monochrome" style="background:#cbd5e1"></button>
+              </div>
+            </div>
+            <label class="setting-row">
+              <div>
+                <strong>Узкая боковая панель</strong>
+                <span>Оставляет только иконки для экономии места</span>
+              </div>
+              <input id="set-slim-sidebar" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Профиль анимаций</strong>
+                <span>Выбор выразительности переходов интерфейса</span>
+              </div>
+              <select id="set-anim-profile" class="select-input">
+                <option value="strict">Строгий</option>
+                <option value="smooth">Плавный</option>
+                <option value="minimal">Минимум</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Экспорт снимка системы (JSON)</strong>
+                <span>Сохранить текущие метрики и список процессов в файл</span>
+              </div>
+              <button id="export-json-btn" class="btn-secondary" type="button">Экспорт JSON</button>
+            </label>
+            <label class="setting-row">
+              <div>
+                <strong>Уменьшить анимации</strong>
+                <span>Отключает плавные переходы и анимацию графиков</span>
+              </div>
+              <input id="set-reduced-motion" type="checkbox" />
+            </label>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Right-Click Context Menu -->
+  <div id="context-menu" class="context-menu hidden" role="menu">
+    <button type="button" data-action="props"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v3.3M8 5v.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Свойства (инспектор)</button>
+    <button type="button" data-action="win-props"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M2.5 5.8h11" stroke="currentColor" stroke-width="1.2"/></svg> Свойства Windows</button>
+    <div class="menu-sep"></div>
+    <button type="button" data-action="kill" class="danger-item"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Снять задачу</button>
+    <button type="button" data-action="kill-tree" class="danger-item"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M4 3v10M4 6h5M4 11h5M9 6h3M9 11h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Завершить дерево</button>
+    <button type="button" data-action="restart"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.8h-2.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg> Перезапустить</button>
+    <button type="button" data-action="suspend" id="ctx-suspend"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M6 4v8M10 4v8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Приостановить</button>
+    <div class="menu-sep"></div>
+    <div class="submenu-wrap">
+      <button type="button" class="has-sub"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M8.5 2L4 9h4l-.5 5 4.5-7H8l.5-5z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg> Приоритет ▸</button>
+      <div class="submenu">
+        <button type="button" data-priority="realtime">Реального времени</button>
+        <button type="button" data-priority="high">Высокий</button>
+        <button type="button" data-priority="above_normal">Выше среднего</button>
+        <button type="button" data-priority="normal">Обычный</button>
+        <button type="button" data-priority="below_normal">Ниже среднего</button>
+        <button type="button" data-priority="idle">Низкий</button>
+      </div>
+    </div>
+    <button type="button" data-action="affinity"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><rect x="3" y="3" width="4" height="4" rx=".8" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="3" width="4" height="4" rx=".8" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="9" width="4" height="4" rx=".8" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="4" height="4" rx=".8" stroke="currentColor" stroke-width="1.2"/></svg> Сходство ядер…</button>
+    <button type="button" data-action="eco" id="ctx-eco"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M12.5 3.5C7 3.5 3.5 7 3.5 12.5c5.5 0 9-3.5 9-9zM3.5 12.5l4-4" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg> Режим эффективности</button>
+    <div class="menu-sep"></div>
+    <button type="button" data-action="open-rust-explorer"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M1.8 4.2A1.2 1.2 0 0 1 3 3h3l1.2 1.4H13a1.2 1.2 0 0 1 1.2 1.2v6A1.2 1.2 0 0 1 13 12.8H3A1.2 1.2 0 0 1 1.8 11.6V4.2z" stroke="currentColor" stroke-width="1.25"/></svg> Открыть в Rust-Проводнике</button>
+    <button type="button" data-action="open-folder"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M2 5h12M1.8 4.2A1.2 1.2 0 0 1 3 3h3l1.2 1.4H13a1.2 1.2 0 0 1 1.2 1.2v6A1.2 1.2 0 0 1 13 12.8H3A1.2 1.2 0 0 1 1.8 11.6V4.2z" stroke="currentColor" stroke-width="1.2"/></svg> Показать в Проводнике</button>
+    <button type="button" data-action="dump"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M3 2.5h7.5L13 5v8a.8.8 0 0 1-.8.8H3a.8.8 0 0 1-.8-.8V3.3a.8.8 0 0 1 .8-.8z" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 2.5v3h4v-3M5 13.5V9.5h6v4" stroke="currentColor" stroke-width="1.2"/></svg> Создать дамп (.dmp)</button>
+    <button type="button" data-action="goto-details" id="ctx-goto-details"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Перейти к подробностям</button>
+    <button type="button" data-action="copy-pid"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><rect x="5.5" y="5.5" width="7.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4a1.2 1.2 0 0 0-1.2-1.2H4.2A1.2 1.2 0 0 0 3 4v6.3a1.2 1.2 0 0 0 1.2 1.2h1.3" stroke="currentColor" stroke-width="1.2"/></svg> Копировать PID</button>
+    <button type="button" data-action="copy-name"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><rect x="5.5" y="5.5" width="7.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4a1.2 1.2 0 0 0-1.2-1.2H4.2A1.2 1.2 0 0 0 3 4v6.3a1.2 1.2 0 0 0 1.2 1.2h1.3" stroke="currentColor" stroke-width="1.2"/></svg> Копировать имя</button>
+    <button type="button" data-action="copy-path"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><rect x="5.5" y="5.5" width="7.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4a1.2 1.2 0 0 0-1.2-1.2H4.2A1.2 1.2 0 0 0 3 4v6.3a1.2 1.2 0 0 0 1.2 1.2h1.3" stroke="currentColor" stroke-width="1.2"/></svg> Копировать путь</button>
+    <button type="button" data-action="search"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><circle cx="7" cy="7" r="4.2" stroke="currentColor" stroke-width="1.25"/><path d="M10.2 10.2L13.5 13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Поиск в Интернете</button>
+  </div>
+
+  <!-- Custom 4-Tab Process Properties Inspector (WinAPI) -->
+  <div id="props-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="inspector-card">
+      <header class="inspector-header">
+        <div class="inspector-title-group">
+          <div class="inspector-avatar" id="prop-avatar">P</div>
+          <div>
+            <div class="inspector-name-row">
+              <h3 id="prop-title">Процесс</h3>
+              <span class="chip" id="prop-arch-chip">x64</span>
+              <span class="chip elev" id="prop-elev-chip"></span>
+            </div>
+            <p class="inspector-sub" id="prop-subtitle">PID: --</p>
+          </div>
+        </div>
+        <button id="prop-close-btn" class="icon-close" type="button" title="Закрыть (Esc)">×</button>
+      </header>
+
+      <div class="inspector-quick-bar">
+        <button id="prop-open-dir" class="btn-secondary sm" type="button"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M1.8 4.2A1.2 1.2 0 0 1 3 3h3l1.2 1.4H13a1.2 1.2 0 0 1 1.2 1.2v6A1.2 1.2 0 0 1 13 12.8H3A1.2 1.2 0 0 1 1.8 11.6V4.2z" stroke="currentColor" stroke-width="1.25"/></svg> Открыть папку</button>
+        <button id="prop-win-native" class="btn-secondary sm" type="button"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><rect x="2.5" y="2.5" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="1.25"/><path d="M2.5 5.8h11" stroke="currentColor" stroke-width="1.2"/></svg> Свойства Windows</button>
+        <button id="prop-copy-path" class="btn-secondary sm" type="button"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><rect x="5.5" y="5.5" width="7.5" height="8" rx="1.2" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 5.5V4a1.2 1.2 0 0 0-1.2-1.2H4.2A1.2 1.2 0 0 0 3 4v6.3a1.2 1.2 0 0 0 1.2 1.2h1.3" stroke="currentColor" stroke-width="1.2"/></svg> Копировать путь</button>
+        <button id="prop-refresh" class="btn-secondary sm" type="button"><svg viewBox="0 0 16 16" fill="none" class="ico-svg"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 3v2.8h-2.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg> Обновить</button>
+      </div>
+
+      <nav class="inspector-tabs">
+        <div id="insp-tab-indicator" class="insp-tab-indicator" aria-hidden="true"></div>
+        <button type="button" class="insp-tab active" data-itab="general">Общие и файл</button>
+        <button type="button" class="insp-tab" data-itab="memory">Память и I/O</button>
+        <button type="button" class="insp-tab" data-itab="modules">Модули (DLL)</button>
+        <button type="button" class="insp-tab" data-itab="control">Окна и управление</button>
+      </nav>
+
+      <div class="inspector-body" id="prop-body">
+        <div class="empty-row">Загрузка свойств Windows API...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Run New Task Modal -->
+  <div id="newtask-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title">Запустить новую задачу</h3>
+      <p class="modal-message">Введите имя программы, папки, документа или команду Windows.</p>
+      <input id="newtask-input" class="text-input" type="text" placeholder="Например: notepad.exe или cmd" />
+      <label class="checkbox-row">
+        <input id="newtask-admin" type="checkbox" />
+        <span>Создать задачу с правами администратора (UAC)</span>
+      </label>
+      <div class="modal-actions">
+        <button id="newtask-cancel" class="btn-secondary" type="button">Отмена</button>
+        <button id="newtask-ok" class="btn-primary" type="button">ОК</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Affinity Modal -->
+  <div id="affinity-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title">Сходство процессоров</h3>
+      <p id="affinity-subtitle" class="modal-message">Выберите логические ядра ЦП, доступные процессу:</p>
+      <div id="affinity-grid" class="affinity-grid"></div>
+      <div class="modal-actions" style="justify-content:space-between">
+        <button id="affinity-all" class="btn-secondary" type="button">Выбрать все</button>
+        <div style="display:flex;gap:8px">
+          <button id="affinity-cancel" class="btn-secondary" type="button">Отмена</button>
+          <button id="affinity-save" class="btn-primary" type="button">Применить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Kill Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="modal-title" class="modal-title">Завершить задачу?</h3>
+      <div id="critical-warn-box" class="critical-warn hidden">⚠ Внимание: это критический системный процесс Windows. Его завершение может вызвать сбой или перезагрузку системы (BSOD)!</div>
+      <p id="modal-message" class="modal-message"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn-secondary" type="button">Отмена</button>
+        <button id="modal-confirm" class="btn-danger" type="button">Снять задачу</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Ctrl+K) -->
+  <div id="cmd-palette-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-palette">
+      <input id="tm-palette-input" class="palette-input" type="text" placeholder="Процесс, раздел или действие..." autocomplete="off" spellcheck="false" />
+      <div id="tm-palette-list" class="palette-list"></div>
+    </div>
+  </div>
+
+  <!-- Hotkeys Help Modal (F1) -->
+  <div id="hotkeys-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 class="modal-title">Горячие клавиши</h3>
+      <div class="hotkeys-list">
+        <div><kbd>Ctrl+K</kbd><span>Командная палитра</span></div>
+        <div><kbd>Ctrl+1…7</kbd><span>Переключение вкладок</span></div>
+        <div><kbd>F5</kbd><span>Обновить снимок</span></div>
+        <div><kbd>Delete</kbd><span>Завершить выбранный процесс</span></div>
+        <div><kbd>Ctrl (удержание)</kbd><span>Зафиксировать порядок строк</span></div>
+        <div><kbd>F1 / ?</kbd><span>Показать эту шпаргалку</span></div>
+        <div><kbd>Esc</kbd><span>Закрыть окно или меню</span></div>
+      </div>
+      <div class="modal-actions" style="margin-top:12px">
+        <button id="hotkeys-close" class="btn-primary" type="button">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 22-Theme Gallery Modal -->
+  <div id="tm-themes-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="inspector-card" style="max-height:84vh">
+      <header class="inspector-header">
+        <div class="inspector-title-group">
+          <div>
+            <h3 style="margin:0;font-size:15px">Галерея тем (22 темы + Liquid Glass)</h3>
+            <p class="inspector-sub">Синхронизируется с Rust Taskbar и Проводником</p>
+          </div>
+        </div>
+        <button id="tm-themes-close" class="icon-close" type="button" title="Закрыть">×</button>
+      </header>
+      <div id="tm-theme-gallery" class="inspector-body" style="padding:16px"></div>
+    </div>
+  </div>
+
+  <script src="themes.js"></script>
+  <script src="charts.js"></script>
+  <script src="properties.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

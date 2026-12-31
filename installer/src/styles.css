@@ -1,0 +1,122 @@
+*, *::before, *::after { box-sizing: border-box; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.30); }
+html, body {
+  margin: 0; padding: 0; height: 100%; overflow: hidden;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 13px; color: #f1f5fb;
+  background: linear-gradient(155deg, #0b1019 0%, #101726 55%, #0c121e 100%);
+}
+
+.setup-shell { display: flex; height: 100vh; width: 100vw; }
+
+.setup-side {
+  width: 225px; flex-shrink: 0; padding: 22px 18px;
+  display: flex; flex-direction: column; gap: 22px;
+  background: rgba(15, 22, 36, 0.92); border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+.setup-brand { display: flex; align-items: center; gap: 10px; }
+.setup-logo {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #5470ff, #3d56e8); color: #fff;
+}
+.setup-logo svg { width: 19px; height: 19px; }
+.setup-brand strong { display: block; font-size: 15px; }
+.setup-brand span { display: block; font-size: 11px; color: #94a3b8; }
+
+.step-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.step-item { display: flex; align-items: center; gap: 10px; font-size: 12.2px; color: #64748b; }
+.step-num {
+  width: 24px; height: 24px; border-radius: 99px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.14); font-size: 11px; font-weight: 700;
+}
+.step-item.active { color: #f1f5fb; font-weight: 600; }
+.step-item.active .step-num { background: #5470ff; border-color: #5470ff; color: #fff; }
+.step-item.done { color: #4ade80; }
+.step-item.done .step-num { background: rgba(34, 197, 94, 0.18); border-color: #22c55e; color: #4ade80; }
+
+.side-note { margin-top: auto; font-size: 11px; color: #64748b; line-height: 1.45; }
+
+.setup-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.step-pane { display: none; flex: 1; min-height: 0; flex-direction: column; padding: 24px 26px 18px; gap: 14px; }
+.step-pane.active { display: flex; }
+
+.hero-block { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.hero-block h1 { margin: 0 0 10px; font-size: 22px; font-weight: 700; }
+.hero-block p { margin: 0 0 14px; color: #cbd5e1; line-height: 1.5; font-size: 13px; }
+.feat-list { margin: 0; padding-left: 18px; color: #cbd5e1; line-height: 1.75; font-size: 12.6px; }
+.feat-list strong { color: #7aa2ff; }
+
+.pane-head h2 { margin: 0 0 2px; font-size: 18px; font-weight: 680; }
+.muted { color: #94a3b8; font-size: 11.6px; }
+.mono { font-family: "Cascadia Code", Consolas, monospace; font-size: 11px; color: #94a3b8; }
+
+.comp-list {
+  flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 4px;
+}
+.comp-row {
+  display: flex; align-items: center; gap: 10px; padding: 6.5px 10px;
+  border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04); cursor: pointer;
+}
+.comp-row:hover { background: rgba(255, 255, 255, 0.07); }
+.comp-row input { width: 16px; height: 16px; accent-color: #5470ff; cursor: pointer; }
+.comp-info { flex: 1; min-width: 0; }
+.comp-info strong { display: block; font-size: 12.4px; }
+.comp-info span { display: block; font-size: 11px; color: #94a3b8; }
+.comp-size { font-family: "Cascadia Code", Consolas, monospace; font-size: 11px; color: #7aa2ff; white-space: nowrap; }
+
+.path-box { display: flex; flex-direction: column; gap: 5px; }
+.path-box label { font-size: 11.4px; color: #94a3b8; font-weight: 600; }
+.path-row { display: flex; gap: 8px; }
+.setup-input {
+  flex: 1; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.28); color: #f1f5fb; padding: 7px 10px;
+  font-family: "Cascadia Code", Consolas, monospace; font-size: 11.6px; outline: none;
+}
+.setup-input:focus { border-color: #7aa2ff; }
+
+.opt-row { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.6px; color: #cbd5e1; }
+.chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.chk input { accent-color: #5470ff; }
+
+.step-foot {
+  margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+
+.btn-primary, .btn-secondary {
+  appearance: none; height: 34px; padding: 0 16px; border-radius: 9px;
+  font-family: inherit; font-size: 12.6px; font-weight: 600; cursor: pointer;
+}
+.btn-primary { border: none; background: linear-gradient(180deg, #5470ff, #3d56e8); color: #fff; }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-secondary { border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: #f1f5fb; }
+.btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+
+.prog-bar-wrap {
+  height: 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden;
+}
+.prog-fill {
+  height: 100%; background: linear-gradient(90deg, #5470ff, #22d3ee);
+  transition: width 220ms ease;
+}
+.prog-meta { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; }
+.install-log {
+  flex: 1; overflow-y: auto; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.28);
+  font-family: "Cascadia Code", Consolas, monospace; font-size: 11px; color: #cbd5e1;
+  line-height: 1.55; white-space: pre-wrap;
+}
+
+.done-block { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+.done-icon {
+  width: 58px; height: 58px; border-radius: 99px; display: flex; align-items: center; justify-content: center;
+  background: rgba(34, 197, 94, 0.18); border: 2px solid #22c55e; color: #4ade80; font-size: 28px; font-weight: 700;
+}
+.done-block h2 { margin: 0; font-size: 20px; }
+.done-actions { display: flex; gap: 10px; margin-top: 8px; }

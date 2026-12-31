@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rust Suite Hub</title>
+  <link rel="stylesheet" href="themes.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-glass" data-theme="liquid-glass">
+  <div class="hub-shell">
+    <header class="hub-header">
+      <div class="hub-brand">
+        <div class="hub-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"/></svg>
+        </div>
+        <div>
+          <strong>Rust Suite Hub</strong>
+          <span class="hub-sub">Единая консоль запуска и управления</span>
+        </div>
+      </div>
+
+      <div class="hub-search-wrap">
+        <input id="hub-search" class="hub-search" type="text" placeholder="Поиск приложения... (Ctrl+K)" autocomplete="off" spellcheck="false" />
+      </div>
+
+      <div class="hub-actions">
+        <button id="launch-all-btn" class="btn-primary" type="button">Запустить всё</button>
+        <button id="stop-all-btn" class="btn-secondary" type="button">Закрыть всё</button>
+        <button id="autostart-btn" class="btn-secondary" type="button" title="Запускать Hub вместе с Windows">Автозапуск: выкл</button>
+        <button id="open-folder-btn" class="btn-ghost icon-only" type="button" title="Открыть папку установки">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 6.5A2 2 0 0 1 5 4.5h4.2l1.8 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="open-themes-btn" class="btn-secondary" type="button">22 темы</button>
+      </div>
+    </header>
+
+    <main class="hub-main">
+      <section id="app-grid" class="app-grid"></section>
+
+      <!-- Unified Console -->
+      <section class="console-panel">
+        <div class="console-head">
+          <div class="console-title">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 7l5 5-5 5M12 17h7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <strong>Общая консоль Rust Suite</strong>
+          </div>
+          <div class="console-chips">
+            <button type="button" class="c-chip" data-cmd="status">status</button>
+            <button type="button" class="c-chip" data-cmd="open explorer">open explorer</button>
+            <button type="button" class="c-chip" data-cmd="open harness">open harness</button>
+            <button type="button" class="c-chip" data-cmd="open remote">open remote</button>
+            <button type="button" class="c-chip" data-cmd="open all">open all</button>
+            <button type="button" class="c-chip" data-cmd="stop all">stop all</button>
+            <button type="button" class="c-chip" data-cmd="help">help</button>
+          </div>
+        </div>
+        <div id="console-out" class="console-out"></div>
+        <div class="console-input-wrap">
+          <span class="console-prompt">suite&gt;</span>
+          <input id="console-input" type="text" placeholder="Введите команду: status, open taskmgr, stop all, theme crystal-light, help..." autocomplete="off" spellcheck="false" />
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="themes-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Галерея тем (22 темы + Liquid Glass)</h3>
+        <button id="themes-close" class="btn-ghost sm" type="button">Закрыть</button>
+      </div>
+      <div id="hub-theme-gallery" class="modal-scroll"></div>
+    </div>
+  </div>
+
+  <script src="themes.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
